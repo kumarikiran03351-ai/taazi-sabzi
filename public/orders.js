@@ -193,6 +193,14 @@ async function init(){
   say('');start();return
  }
  if(all&&me.admin){location.replace('/admin');return}
+ if(me.signed&&!all&&!manage&&!me.language){location.replace('/?afterOrders=1');return}
+ if(me.signed&&!all&&!manage&&me.language!==document.documentElement.lang){
+  try{
+   localStorage.setItem('greensLanguage',me.language)
+   if(localStorage.getItem('greensLanguage')===me.language){location.reload();return}
+  }catch{}
+  applyStoreLanguage(me.language)
+ }
  by('panel').hidden=!me.admin
  by('liveLink').hidden=all||!me.admin
  if(manage&&me.admin){location.replace('/admin');return}

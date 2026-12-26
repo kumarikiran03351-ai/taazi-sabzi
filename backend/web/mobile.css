@@ -183,3 +183,14 @@ html[lang=en] .hero strong{font-size:clamp(19px,5.8vw,30px)}
 html[lang=en] .promos .hero>div{font-size:clamp(12px,3.3vw,16px)}
 html[lang=en] .promos .hero strong{font-size:clamp(18px,5.45vw,30px)}
 @media(prefers-reduced-motion:reduce){.promoTrack{transition:none}}
+
+#firstVisit{min-height:100vh;min-height:100svh;display:grid;place-items:center;background:linear-gradient(155deg,#fff6d6,#e0f2e6);padding:20px;color:#123c2c;text-align:center}
+.introCard{width:min(100%,385px);padding:30px 23px 24px;border:1px solid #fff;border-radius:28px;background:#fff;box-shadow:0 16px 52px #103a2412}
+.introCard h2{margin:16px 0 8px;font-size:25px;outline:none}
+.introCard p{font-size:16px;line-height:1.55;color:#465e51;margin:6px 0 12px}
+.introCard button{width:100%;min-height:52px;margin-top:10px;padding:12px;border-radius:15px;background:#075238;color:white;font-size:17px}
+.introCard #skipAlerts{background:transparent;color:#435e51}
+.introCard [data-choice]{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#eff8f2;border:1px solid #cde6d5;color:#094930;text-align:left}
+.introCard [data-choice]:after{content:'→'}
+.introCard button:disabled{opacity:.55}
+#languageStatus:not(:empty){margin-top:12px;color:#8b3618}

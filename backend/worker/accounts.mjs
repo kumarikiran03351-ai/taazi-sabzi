@@ -87,8 +87,10 @@ async function shop(req,url,env,user,ctx){
   if(path==='/api/me'){
    const challenge=cookie(req,'__Host-google')
    const nonce=challenge.length===72?challenge:opaque()
-   const profile=user?await env.DB.prepare('SELECT display_name AS name,COALESCE(contact_phone,verified_phone) AS phone FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
-   const res=json({profile,google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
+   const profile=user?await env.DB.prepare('SELECT display_name AS name,COALESCE(contact_phone,verified_phone) AS phone,language FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
+   const language=profile?.language||''
+   if(profile)delete profile.language
+   const res=json({language,profile,google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
    if(!user&&(!guest||guest.length!==72))res.headers.append('Set-Cookie',setCookie('__Host-guest',opaque(),15552000))
    if(env.GOOGLE_CLIENT_ID&&!user&&url.searchParams.has('login'))res.headers.append('Set-Cookie',setCookie('__Host-google',nonce,600))
    return res
@@ -115,10 +117,15 @@ async function shop(req,url,env,user,ctx){
  if(req.headers.get('Origin')!==url.origin||req.headers.get('content-type')!=='application/json'||!['same-origin',null].includes(req.headers.get('Sec-Fetch-Site')))return fail(403)
  const input=await body(req,path==='/api/google'?8192:path==='/api/alerts'?2048:1024)
  if(!input)return fail(400)
+ if(path==='/api/alerts'&&user&&['buyerKey','buyerOn'].includes(input.op))return customerAlerts(req,env,input)
  if(path==='/api/alerts')return admin?subscribe(env,actor(req,env,user),input,url.origin):fail(403)
  if(path==='/api/team')return team(env,input)
  if(path==='/api/profile'){
   if(!user)return fail(403)
+  if(Object.keys(input).length===1&&['hi','en'].includes(input.language)){
+   await env.DB.prepare('INSERT INTO shop_profiles(subject,language) VALUES(?,?) ON CONFLICT(subject) DO UPDATE SET language=excluded.language').bind(user.subject,input.language).run()
+   return json({language:input.language})
+  }
   if(Object.keys(input).some(k=>!['name','phone'].includes(k))||typeof input.name!=='string')return fail(422)
   const name=input.name.normalize('NFC').trim()
   if(!name||name.length>60||!/[\p{L}]/u.test(name)||/[\p{Cc}<>\u202a-\u202e\u2066-\u2069]/u.test(name))return fail(422)
@@ -145,7 +152,8 @@ async function shop(req,url,env,user,ctx){
   if(!id)return fail(403)
   await env.DB.prepare(`INSERT INTO shop_profiles(subject,display_name,verified_phone) VALUES(?,?,?)
    ON CONFLICT(subject) DO UPDATE SET display_name=COALESCE(NULLIF(shop_profiles.display_name,''),excluded.display_name),verified_phone=excluded.verified_phone`).bind(id.sub,id.name,id.phone).run()
-  const token=opaque(),ttl=7*86400
+  const staff=await isManager(req,env,{email:id.email})
+  const token=opaque(),ttl=(staff?7:30)*86400
   if(buyer?.startsWith('b:'))await env.DB.prepare('UPDATE OR IGNORE shop_orders SET buyer=? WHERE buyer=?').bind('g:'+id.sub,buyer).run()
   await env.DB.prepare('DELETE FROM shop_sessions WHERE expires<=?').bind(Date.now()).run()
   await env.DB.prepare('INSERT INTO shop_sessions VALUES (?,?,?,?)').bind(await digest(token),id.sub,id.email.toLowerCase(),Date.now()+ttl*1000).run()
@@ -159,7 +167,10 @@ async function shop(req,url,env,user,ctx){
   if(!admin)return fail(403)
   if(!Number.isInteger(input.previous)||!({0:[1,3],1:[4,3],4:[5,3],5:[2,3]}[input.previous]?.includes(input.state))||typeof input.ref!=='string')return fail(422)
   const result=await env.DB.prepare('UPDATE shop_orders SET state=? WHERE ref=? AND state=?').bind(input.state,input.ref,input.previous).run()
-  return result.meta.changes?json({ok:true}):fail(409)
+  if(!result.meta.changes)return fail(409)
+  const update=notifyBuyer(env,url.origin,input.ref).catch(()=>{})
+  if(ctx?.waitUntil)ctx.waitUntil(update);else await update
+  return json({ok:true})
  }
  if(path!=='/api/orders'||!buyer)return fail(403)
  const {key,q,revision}=input

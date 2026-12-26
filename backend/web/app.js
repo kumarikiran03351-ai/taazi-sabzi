@@ -56,8 +56,11 @@ filters.forEach((b,i)=>b.onclick=()=>{
 function draw(){
  if(revision<0)return
  const match=i=>(!category||categories[category].includes(i))&&norm(data[i][0]+' '+tr(data[i][0])+' '+data[i][3]).includes(norm(search.value))
- $('available').textContent=stock.filter((ok,i)=>ok&&match(i)).length+tr(' उपलब्ध')
- list.innerHTML=data.map(([name,,,alias],i)=>(!category||categories[category].includes(i))&&norm(name+' '+tr(name)+' '+alias).includes(norm(search.value))?row(i):'').join('')||'<p class="empty">'+tr('कोई सब्ज़ी नहीं मिली। दूसरा नाम खोजें।')+'</p>'
+ const matches=data.map((_,i)=>i).filter(match)
+ const available=matches.filter(i=>stock[i])
+ const ordered=available.concat(matches.filter(i=>!stock[i]))
+ $('available').textContent=available.length+tr(' उपलब्ध')
+ list.innerHTML=ordered.map(i=>row(i)).join('')||'<p class="empty">'+tr('कोई सब्ज़ी नहीं मिली। दूसरा नाम खोजें।')+'</p>'
  const count=q.reduce((a,b)=>a+b,0),total=q.reduce((a,b,i)=>a+b*data[i][2],0)
  cart.hidden=!count
  if(!count){items.replaceChildren();if(sheet.open&&!complete)sheet.close();return}
@@ -317,8 +320,8 @@ function setupProfile(me){
  for(const btn of dialog.querySelectorAll('[data-view]'))btn.onclick=()=>page(btn.dataset.view,btn.querySelector('span').textContent)
  for(const btn of dialog.querySelectorAll('[data-lang]')){
   btn.setAttribute('aria-pressed',String(btn.dataset.lang===document.documentElement.lang))
-  btn.onclick=()=>{
-   try{localStorage.setItem('greensLanguage',btn.dataset.lang);location.reload()}
+  btn.onclick=async()=>{
+   try{await saveLanguage(btn.dataset.lang);location.reload()}
    catch{msg.textContent=tr('भाषा सेव नहीं हुई।')}
   }
  }
@@ -365,7 +368,6 @@ function setupOffers(){
  const root=$('promos')
  if(!root)return
  const buttons=[...root.querySelectorAll('button[aria-controls]')]
- const play=$('promoPlay')
  let current=0,timer,origin
  function showOffer(i){
   current=i
@@ -375,23 +377,20 @@ function setupOffers(){
    $(button.getAttribute('aria-controls')).setAttribute('aria-hidden',String(n!==i))
   })
  }
- function rotate(on){
+ function rotate(){
   clearInterval(timer)
-  timer=on?setInterval(()=>{
+  timer=setInterval(()=>{
    if(!document.hidden&&!sheet.open&&!$('settings').open)showOffer(1-current)
-  },5500):null
-  play.textContent=on?'Ⅱ':'▶'
-  play.setAttribute('aria-label',on?tr('ऑफ़र बदलना रोकें'):tr('ऑफ़र बदलना शुरू करें'))
+  },3000)
  }
- buttons.forEach((button,i)=>button.onclick=()=>{rotate(false);showOffer(i)})
- play.onclick=()=>rotate(!timer)
+ buttons.forEach((button,i)=>button.onclick=()=>{showOffer(i);rotate()})
  root.addEventListener('touchstart',event=>{origin=event.touches.length===1?event.touches[0]:null},{passive:true})
  root.addEventListener('touchend',event=>{
   if(!origin)return
   const touch=event.changedTouches[0],dx=touch.clientX-origin.clientX,dy=touch.clientY-origin.clientY
   origin=null
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){rotate(false);showOffer(1-current)}
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){showOffer(1-current);rotate()}
  },{passive:true})
- rotate(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ rotate()
 }
 setupOffers()

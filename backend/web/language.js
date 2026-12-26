@@ -4,8 +4,6 @@ const translations={
  "आज के ऑफ़र":"Today’s offers",
  "₹79 या उससे ज़्यादा पर":"On orders of ₹79 or more",
  "₹200 या उससे ज़्यादा पर":"On orders of ₹200 or more",
- "ऑफ़र बदलना रोकें":"Pause offers",
- "ऑफ़र बदलना शुरू करें":"Play offers",
  "2 समोसे मुफ़्त":"2 free samosas",
  "मुफ़्त":"Free",
  "कुल भुगतान":"Total to pay",
@@ -237,8 +235,10 @@ function tr(text){
  const key=text.trim()
  return Object.hasOwn(translations,key)?text.replace(key,translations[key]):text
 }
-if(english){
- document.documentElement.lang='en'
+function applyStoreLanguage(lang){
+ english=lang==='en'
+ document.documentElement.lang=lang
+ if(!english)return
  const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT)
  while(walker.nextNode()){
   const node=walker.currentNode
@@ -248,3 +248,5 @@ if(english){
   for(const el of document.querySelectorAll('['+attr+']'))el.setAttribute(attr,tr(el.getAttribute(attr)))
  }
 }
+
+if(english)applyStoreLanguage("en")

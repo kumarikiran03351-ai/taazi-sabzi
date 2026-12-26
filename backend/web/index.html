@@ -20,6 +20,25 @@
  </section>
 </div>
 <noscript>दुकान खोलने के लिए JavaScript चालू करें।</noscript>
+<section id="firstVisit" hidden>
+ <div class="introCard">
+  <img src="/radhe.webp" width="76" height="76" alt="श्री राधे ग्रीन्स">
+  <div id="askAlerts" hidden>
+   <h2 tabindex="-1">ऑर्डर की सूचना पाएँ</h2>
+   <p>ऑर्डर पक्का होने, पैक होने और डिलीवरी के लिए निकलने पर हम आपको बताएँगे।</p>
+   <p lang="en">Get notifications about your order.</p>
+   <button id="enableAlerts" type="button">चालू करें · Allow</button>
+   <button id="skipAlerts" type="button">अभी नहीं · Not now</button>
+  </div>
+  <div id="askLanguage" hidden>
+   <h2 tabindex="-1">अपनी भाषा चुनें</h2>
+   <p lang="en">Choose your language</p>
+   <button type="button" lang="hi" data-choice="hi">हिन्दी</button>
+   <button type="button" lang="en" data-choice="en">English</button>
+   <div id="languageStatus" role="status"></div>
+  </div>
+ </div>
+</section>
 <main id="top" hidden><header><img class="logo" src="/radhe.webp" alt="" width="56" height="56"><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+918808461046" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a><button type="button" id="avatar" hidden aria-label="प्रोफ़ाइल मेन्यू" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></header><nav class="accountbar"><a id="adminAccess" href="/admin" hidden>एडमिन पैनल</a></nav>
 <section class="promos" id="promos" aria-label="आज के ऑफ़र">
  <div class="promoTrack">
@@ -50,7 +69,6 @@
  <div class="promoControls">
   <button type="button" aria-controls="deliveryPromo" aria-label="फ्री डिलीवरी" aria-pressed="true"></button>
   <button type="button" aria-controls="snackPromo" aria-label="2 समोसे मुफ़्त" aria-pressed="false"></button>
-  <button type="button" id="promoPlay" aria-label="ऑफ़र बदलना रोकें">Ⅱ</button>
  </div>
 </section>
 <div class="tools">
