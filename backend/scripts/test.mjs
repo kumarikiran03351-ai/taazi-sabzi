@@ -122,3 +122,41 @@ assert.equal((await alerts('off')).status,200)
 assert.equal((await (await alerts('check')).json()).enabled,false)
 globalThis.fetch=original
 console.log('Order progression, stale updates, cancellation, alert permissions, mock push and deduplication passed')
+env.GOOGLE_CLIENT_ID='test-client'
+env.SUPABASE_URL='https://auth.example.test'
+env.SUPABASE_PUBLISHABLE_KEY='test-public'
+const signIn=async(email,sub,h={})=>{
+ const challenge=await get('/api/me?login=1',h)
+ const {nonce}=await challenge.json()
+ const raw=challenge.headers.getSetCookie().find(x=>x.startsWith('__Host-google=')).split(';')[0]
+ const header={cookie:[h.cookie,raw].filter(Boolean).join('; ')}
+ const claims={email,sub,aud:env.GOOGLE_CLIENT_ID,email_verified:true,nonce,iss:'https://accounts.google.com'}
+ const credential='a.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.x'
+ assert.equal((await post('/api/google',{}, {credential})).status,403)
+ globalThis.fetch=async()=>new Response('{}',{status:400})
+ assert.equal((await post('/api/google',header,{credential})).status,403)
+ globalThis.fetch=async(url,options)=>{
+  assert.equal(url,env.SUPABASE_URL+'/auth/v1/token?grant_type=id_token')
+  assert.equal(JSON.parse(options.body).nonce,raw.split('=')[1])
+  return Response.json({access_token:'mock',user:{email,id:'user-'+sub,email_confirmed_at:'now',identities:[{provider:'google',id:sub}]}})
+ }
+ const result=await post('/api/google',header,{credential})
+ globalThis.fetch=original
+ assert.equal(result.status,200)
+ return {cookie:result.headers.getSetCookie()[0].split(';')[0]}
+}
+const firstTab=await get('/api/me?login=1')
+const secondTab=await get('/api/me?login=1',{cookie:firstTab.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ')})
+assert.equal((await firstTab.json()).nonce,(await secondTab.json()).nonce)
+const shopper=await signIn('buyer@example.test','1',guest)
+assert.equal((await (await get('/api/history',shopper)).json()).length,2)
+assert.equal((await (await get('/api/history',guest)).json()).length,0)
+assert.equal((await get('/api/history?all=1',shopper)).status,403)
+assert.equal((await get('/admin',shopper)).status,302)
+const boss=await signIn(env.SHOP_PRIMARY_EMAIL,'2')
+assert.equal((await get('/api/history?all=1',boss)).status,200)
+assert.equal((await get('/api/team',boss)).status,200)
+assert.equal((await get('/admin',boss)).status,200)
+assert.equal((await post('/api/signout',boss,{})).status,200)
+assert.equal((await get('/api/team',boss)).status,403)
+console.log('Mock Google ID-token exchange, guest history, account isolation, admin access and logout passed')

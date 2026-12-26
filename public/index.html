@@ -1,13 +1,33 @@
-<!doctype html><html lang="hi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ताज़ी सब्ज़ियाँ | कल्याणपुर</title>
+<!doctype html><html lang="hi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>श्री राधे ग्रीन्स | कल्याणपुर</title>
 <meta name="theme-color" content="#064832"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="mobile.css">
-<main id="top"><header><svg class=logo viewBox="0 0 32 32"><path d="M5 14h22l-3 13H8zM3 14h26M13 18l1 5m5-5-1 5M16 14C15 7 20 4 26 4q-1 9-10 10ZM16 14Q6 14 6 6q9 0 10 8Z"/></svg><div><h1>ताज़ी सब्ज़ियाँ</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+919554204607" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a></header><a class="past" href="/orders">मेरे ऑर्डर देखें</a>
+<div id="welcome" hidden>
+ <section class="entry">
+  <div class="orchard">
+   <div class="town"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>कल्याणपुर, कानपुर</div>
+   <h1>श्री राधे <em>ग्रीन्स</em></h1>
+   <p>ताज़ी सब्ज़ियाँ, आपके घर तक</p>
+   <img src="/basket.webp" width="1774" height="887" alt="ताज़ी सब्ज़ियों की टोकरी">
+  </div>
+  <div class="enter">
+   <h2>स्वागत है!</h2>
+   <p>सब्ज़ियाँ चुनने और अपने ऑर्डर देखने के लिए<br>Google से लॉग इन करें।</p>
+   <div id="signButton"></div>
+   <div id="loginMsg" role="status">लॉगिन खुल रहा है…</div>
+   <button hidden id="again" type="button">फिर कोशिश करें</button>
+   <div class="smallprint">इस ब्राउज़र के पुराने ऑर्डर भी आपके खाते में जुड़ जाएँगे।</div>
+   <a class="staff" href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>एडमिन लॉगिन</a>
+  </div>
+ </section>
+</div>
+<noscript>दुकान खोलने के लिए JavaScript चालू करें।</noscript>
+<main id="top" hidden><header><svg class=logo viewBox="0 0 32 32"><path d="M5 14h22l-3 13H8zM3 14h26M13 18l1 5m5-5-1 5M16 14C15 7 20 4 26 4q-1 9-10 10ZM16 14Q6 14 6 6q9 0 10 8Z"/></svg><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+919554204607" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a></header><nav class="accountbar"><a id="accountLink" href="/orders?login=1" hidden>Google से लॉग इन करें</a><a href="/orders">मेरे ऑर्डर</a></nav>
 <div class="hero"><div>घर बैठे मँगाएँ</div><strong>फ्री डिलीवरी</strong><div>1 किमी तक</div></div><div class="tools">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="सब्ज़ी खोजें" maxlength="60" id="search" type="search" placeholder="सब्ज़ी खोजें · आलू, प्याज़, टमाटर…"></label><nav aria-label="श्रेणी"><button aria-pressed="true">सभी</button><button>रोज़ाना</button><button>हरी सब्ज़ियाँ</button><button>मसाले</button></nav></div>
 <div class="flex head"><h2>सभी सब्ज़ियाँ</h2><small id="available"></small></div><p id="offline" hidden>रेट नहीं मिले। <button id="retry">फिर कोशिश करें</button></p><p role="status" id="info"></p><section id="list"><p>रेट आ रहे हैं…</p></section>
 <noscript>ऑर्डर के लिए JavaScript चालू करें या दुकान पर कॉल करें।</noscript>
 <footer>
 <section class="shop">
-<div class="local"><svg viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg><div><h2>ताज़ी सब्ज़ियाँ</h2><p>आवास विकास, अम्बेडकर पुरम<br>कल्याणपुर, कानपुर – 208017</p></div></div>
+<div class="local"><svg viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg><div><h2>श्री राधे ग्रीन्स</h2><p>आवास विकास, अम्बेडकर पुरम<br>कल्याणपुर, कानपुर – 208017</p></div></div>
 <div class="contacts"><a href="tel:+918808461046"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg><span>कॉल करें<small>8808461046</small></span></a><a href="https://wa.me/919236537415" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M5 18a10 10 0 1 1 4 3l-6 1Z"/><path d="M8 8c0 5 3 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg><span>WhatsApp<small>9236537415</small></span></a></div>
 <div class="numbers">दूसरा कॉल नंबर<a href="tel:+919554204607">9554204607</a></div>
 </section>
@@ -17,7 +37,7 @@
 <details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary><a href="/orders">मेरे ऑर्डर</a> में अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
 <details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास सामान, दाम, तारीख और डिलीवरी की दूरी का विकल्प रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
 <div class="links"><a href="/orders">मेरे ऑर्डर</a><a href="#top">ऊपर जाएँ ↑</a></div>
-</footer>
+<a class="storeAdmin" href="/admin">दुकान का एडमिन लॉगिन</a></footer>
 
 <button class="bar" aria-live="polite" id="cart" hidden></button></main>
 <dialog id="sheet" aria-labelledby="title">
@@ -46,4 +66,4 @@
 <button id="copy">सूची कॉपी करें</button><div id="copied" role="status"></div>
 <textarea id="manual" readonly hidden aria-label="ऑर्डर की सूची" rows="5"></textarea>
 <div class="support"><a href="tel:+918808461046">दुकान पर कॉल करें</a><a href="/orders">मेरे ऑर्डर</a></div>
-</div></dialog><script src="app.js"></script></html>
+</div></dialog><script src="/entrance.js"></script></html>

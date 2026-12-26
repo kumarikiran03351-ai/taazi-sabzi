@@ -158,10 +158,12 @@ function start(){
  show()
 }
 async function init(){
- const res=await fetch('/api/me')
+ const res=await fetch('/api/me?login=1',{cache:'no-store'})
  if(!res.ok)throw Error()
  me=await res.json()
  by('panel').hidden=!me.admin
+ by('liveLink').hidden=all||!me.admin
+ if(manage&&me.admin){location.replace('/admin');return}
  by('title').textContent=all?'लाइव ऑर्डर':manage?'दुकान संभालें':'मेरे ऑर्डर'
  by('who').textContent=me.signed?me.email:all&&me.admin?'दुकान के ऑर्डर':manage||all?'दुकान के मालिक का खाता चुनें।':'यहाँ इसी ब्राउज़र से किए गए ऑर्डर दिखते हैं।'
  say('')
@@ -170,22 +172,32 @@ async function init(){
   by('exit').onclick=async()=>{try{if(!(await post('/api/signout',{})).ok)throw Error();location.replace('/')}catch{say('लॉग आउट नहीं हुआ। फिर कोशिश करें।')}}
   if(params.has('logout'))by('exit').focus()
  }else if(me.google){
+  by('signin').hidden=false
+  if(all||manage){
+   by('prompt').textContent='एडमिन लॉगिन'
+   by('reason').textContent='दुकान के लिए मंज़ूर किए गए Google खाते से लॉग इन करें।'
+  }
+  const authError=s=>by('authError').textContent=s
   const script=document.createElement('script')
   script.src='https://accounts.google.com/gsi/client?hl=hi'
-  script.onerror=()=>say('Google नहीं खुला। फिर कोशिश करें।')
+  script.onerror=()=>authError('Google नहीं खुला। फिर कोशिश करें।')
   script.onload=()=>{
    google.accounts.id.initialize({client_id:me.google,nonce:me.nonce,callback:async({credential})=>{
     try{
-     const result=await post('/api/google',{credential})
+     authError('खाता जाँच रहे हैं…');const result=await post('/api/google',{credential})
      if(!result.ok)throw Error()
-     location.replace(manage?'/admin':all?'/orders?all=1':'/orders')
-    }catch{say('लॉग इन नहीं हुआ। पेज फिर खोलें।')}
+     location.replace(manage?'/admin':all?'/orders?all=1':params.has('login')?'/':'/orders')
+    }catch{authError('लॉग इन नहीं हुआ। पेज फिर खोलें और दोबारा कोशिश करें।')}
    }})
    google.accounts.id.renderButton(by('google'),{type:'standard',size:'large',locale:'hi'})
   }
   document.head.append(script)
  }
- if((manage||all)&&!me.admin){say('दुकान के खाते से लॉग इन करें।');const a=element(by('history'),'a','दुकान में लॉग इन करें');a.href='/admin';return}
+ if((manage||all)&&!me.admin){
+  if(me.signed)say('इस खाते को एडमिन की अनुमति नहीं है। लॉग आउट करके दुकान वाला खाता चुनें।')
+  else if(!me.google){const a=element(by('history'),'a','दुकान में लॉग इन करें');a.href='/admin'}
+  return
+ }
  if(!manage)start()
 }
 

@@ -82,7 +82,7 @@ export default {async fetch(req,env={},ctx){
  if(!asset)return fail(404)
  const [type,encoded]=asset
  const headers={...policy,'Content-Type':type}
- if(path==='/orders.html'&&env.GOOGLE_CLIENT_ID){
+ if(['/orders.html','/index.html'].includes(path)&&env.GOOGLE_CLIENT_ID){
   headers['Content-Security-Policy']="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' https://*.googleusercontent.com; base-uri 'none'; frame-ancestors 'none'"
   headers['Referrer-Policy']='strict-origin-when-cross-origin'
   headers['Cross-Origin-Opener-Policy']='same-origin-allow-popups'

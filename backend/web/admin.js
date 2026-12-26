@@ -100,6 +100,17 @@ async function manageTeam(op,email){
 $('addMember').onclick=()=>manageTeam('add',$('mail').value.trim().toLowerCase())
 $('mail').onkeydown=e=>{if(e.key==='Enter')$('addMember').click()}
 fetch('/api/me').then(r=>r.json()).then(me=>{
- if(me.google)$('logout').href='/orders?logout=1'
+ if(me.google){
+  $('logout').href='/orders?logout=1'
+  $('logout').onclick=async e=>{
+   e.preventDefault()
+   if(dirty&&!confirm('बिना सेव किए लॉग आउट करें?'))return
+   try{
+    const r=await fetch('/api/signout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    if(!r.ok)throw Error()
+    location.replace('/')
+   }catch{alert('लॉग आउट नहीं हुआ। फिर कोशिश करें।')}
+  }
+ }
  if(me.lead){$('team').hidden=false;$('team').ontoggle=()=>{if($('team').open)manageTeam()}}
 })

@@ -49,3 +49,25 @@ footer details[open] summary:after{content:"−"}
 @media(max-width:350px){.contacts svg{display:none}.contacts a{min-height:57px}.numbers{gap:7px}}
 #track:not([hidden]){display:block;text-align:center;padding:12px;background:#e2f7e9;color:#075233;border-radius:14px;font-weight:700}
 #progress{font-size:18px;font-weight:750;color:#085838;text-align:center;margin:10px auto}
+.accountbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin:0 0 13px}
+.accountbar a,.storeAdmin{display:inline-block;padding:9px 13px;border-radius:14px;background:#eaf6ed;color:#095738;font-weight:700;text-decoration:none;font-size:15px}
+.accountbar a[hidden]{display:none}.accountbar a:last-child{margin-left:auto}.storeAdmin{margin:12px 0}
+#welcome{--ink:#103f2c;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:26px;background:#e8f0e8;color:var(--ink);text-align:center}
+.entry{width:min(100%,450px);border-radius:32px;background:#fff;overflow:hidden;box-shadow:0 18px 65px #0c392217}
+.orchard{background:#fff8e4;padding:35px 0 24px}
+.town,.staff{display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;font-weight:650}
+.town{color:#556437}.town svg,.staff svg{width:17px;height:17px}
+.orchard h1{margin:17px 0 5px;font-size:clamp(34px,10.5vw,46px);font-weight:850;color:var(--ink)}
+.orchard em{color:#227042;font-style:normal}
+.orchard p{font-size:17px;color:#42583e}
+.orchard img{display:block;width:90%;height:auto;margin:22px auto 0;mix-blend-mode:multiply}
+.enter{padding:28px 22px 17px;background:white}
+.enter h2{font-size:26px;color:var(--ink)}
+.enter p{line-height:1.55;font-size:16px;margin:7px 0 22px;color:#42584d}
+#signButton{display:flex;justify-content:center;min-height:44px}
+#loginMsg:not(:empty){font-size:15px;margin:8px 0;color:#874311}
+#again{min-height:44px;text-decoration:underline;color:var(--ink)}
+.smallprint{font-size:14px;line-height:1.5;max-width:280px;margin:16px auto 21px;color:#607266}
+.staff{border-top:1px solid #e6ece7;color:#466257;padding:16px 0 6px;min-height:44px}
+@media(max-width:540px){#welcome{padding:0;background:#fff;align-items:start}.entry{width:100%;border-radius:0;box-shadow:none}.orchard{padding:clamp(23px,5svh,55px) 0 24px;border-radius:0 0 42px 42px}.orchard img{max-width:44svh}.enter{padding-top:clamp(22px,4.8svh,48px)}}
+@media(min-width:880px){.entry{display:grid;grid-template-columns:1.1fr 1fr;width:min(960px,95vw);align-items:stretch}.orchard,.enter{display:flex;flex-direction:column;justify-content:center;padding:60px 26px}.orchard img{width:100%;margin-top:32px}.enter{padding:48px 34px}.staff{margin-top:10px}}

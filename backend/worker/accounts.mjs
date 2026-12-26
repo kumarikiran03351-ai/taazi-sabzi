@@ -40,25 +40,28 @@ async function team(env,input){
 }
 
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
-let cachedKeys=[],expiry=0
-async function verifyGoogle(token,client,nonce){
- if(!nonce||!client||typeof token!=='string')return null
+async function nonceHash(raw){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+// Use only Google identities verified by Supabase Auth, never editable profile metadata.
+async function verifyGoogle(token,env,nonce){
+ if(!env.GOOGLE_CLIENT_ID||!env.SUPABASE_PUBLISHABLE_KEY||!env.SUPABASE_URL||nonce.length!==72||typeof token!=='string')return null
  const parts=token.split('.')
  if(parts.length!==3)return null
- const [h,p,s]=parts
- const parse=x=>JSON.parse(new TextDecoder().decode(decode(x)))
- const header=parse(h),payload=parse(p),now=Date.now()/1000
- if(header.alg!=='RS256'||!header.kid||!['https://accounts.google.com','accounts.google.com'].includes(payload.iss)||payload.aud!==client||payload.nonce!==nonce||!Number.isFinite(payload.exp)||payload.exp<=now||!Number.isFinite(payload.iat)||payload.iat>now+60||!payload.sub||!payload.email||payload.email_verified!==true)return null
- if(Date.now()>expiry){
-  const r=await fetch('https://www.googleapis.com/oauth2/v3/certs')
-  if(!r.ok)return null
-  cachedKeys=(await r.json()).keys
-  expiry=Date.now()+1000*Math.min(3600,Number(r.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1]||300))
- }
- const jwk=cachedKeys.find(k=>k.kid===header.kid&&k.alg==='RS256')
- if(!jwk)return null
- const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify'])
- return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p))?payload:null
+ let claims
+ try{claims=JSON.parse(new TextDecoder().decode(decode(parts[1])))}catch{return null}
+ if(!claims||claims.aud!==env.GOOGLE_CLIENT_ID||claims.nonce!==await nonceHash(nonce)||!claims.sub||claims.email_verified!==true||typeof claims.email!=='string'||!['accounts.google.com','https://accounts.google.com'].includes(claims.iss))return null
+ const r=await fetch(env.SUPABASE_URL+'/auth/v1/token?grant_type=id_token',{
+  method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+  headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+  body:JSON.stringify({provider:'google',id_token:token,nonce})
+ })
+ if(!r.ok)return null
+ const {user,access_token}=await r.json()
+ if(!access_token||!user?.email_confirmed_at||user.email?.toLowerCase()!==claims.email.toLowerCase()||
+ !user.identities?.some(i=>i.provider==='google'&&i.id===claims.sub))return null
+ return {sub:user.id,email:user.email}
 }
 async function body(req,max){
  const reader=req.body?.getReader()
@@ -80,10 +83,11 @@ async function shop(req,url,env,user,ctx){
  const buyer=user?'g:'+user.subject:guest.length===72?'b:'+await digest(guest):null
  if(req.method==='GET'){
   if(path==='/api/me'){
-   const nonce=opaque()
-   const res=json({google:env.GOOGLE_CLIENT_ID||'',nonce,signed:!!user,admin,lead,email:user?.email||''})
-   if(!guest||guest.length!==72)res.headers.append('Set-Cookie',setCookie('__Host-guest',opaque(),15552000))
-   if(env.GOOGLE_CLIENT_ID&&!user)res.headers.append('Set-Cookie',setCookie('__Host-google',nonce,600))
+   const challenge=cookie(req,'__Host-google')
+   const nonce=challenge.length===72?challenge:opaque()
+   const res=json({google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
+   if(!user&&(!guest||guest.length!==72))res.headers.append('Set-Cookie',setCookie('__Host-guest',opaque(),15552000))
+   if(env.GOOGLE_CLIENT_ID&&!user&&url.searchParams.has('login'))res.headers.append('Set-Cookie',setCookie('__Host-google',nonce,600))
    return res
   }
   if(path!=='/api/history')return fail(405)
@@ -109,13 +113,16 @@ async function shop(req,url,env,user,ctx){
   return r
  }
  if(path==='/api/google'){
-  const id=await verifyGoogle(input.credential,env.GOOGLE_CLIENT_ID,cookie(req,'__Host-google')).catch(()=>null)
+  if(user)return fail(409)
+  const id=await verifyGoogle(input.credential,env,cookie(req,'__Host-google')).catch(()=>null)
   if(!id)return fail(403)
   const token=opaque(),ttl=7*86400
+  if(buyer?.startsWith('b:'))await env.DB.prepare('UPDATE OR IGNORE shop_orders SET buyer=? WHERE buyer=?').bind('g:'+id.sub,buyer).run()
   await env.DB.prepare('DELETE FROM shop_sessions WHERE expires<=?').bind(Date.now()).run()
   await env.DB.prepare('INSERT INTO shop_sessions VALUES (?,?,?,?)').bind(await digest(token),id.sub,id.email.toLowerCase(),Date.now()+ttl*1000).run()
   const r=json({ok:true})
   r.headers.append('Set-Cookie',setCookie('__Host-shop',token,ttl))
+  r.headers.append('Set-Cookie',setCookie('__Host-guest','',0))
   r.headers.append('Set-Cookie',setCookie('__Host-google','',0))
   return r
  }

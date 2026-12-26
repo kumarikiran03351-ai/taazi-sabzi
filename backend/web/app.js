@@ -258,3 +258,16 @@ function watchOrder(ref){
  pollStatus=setTimeout(refreshOrder,5000)
 }
 sheet.addEventListener('close',()=>watchOrder(''))
+
+async function displayAccount(){
+ const link=$('accountLink')
+ try{
+  const r=await fetch('/api/me',{cache:'no-store'})
+  if(!r.ok)return
+  const me=await r.json()
+  link.hidden=!me.google
+  link.textContent=me.signed?(me.admin?'एडमिन पैनल':'मेरा खाता'):'Google से लॉग इन करें'
+  link.href=me.signed?(me.admin?'/admin':'/orders'):'/orders?login=1'
+ }catch{link.hidden=true}
+}
+displayAccount()
