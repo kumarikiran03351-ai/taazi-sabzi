@@ -83,7 +83,11 @@
 <div class="links"><a href="#top">ऊपर जाएँ ↑</a></div>
 </footer>
 
-<button class="bar" aria-live="polite" id="cart" hidden></button></main>
+<button class="bar" aria-live="polite" id="cart" hidden></button>
+<a id="returnOrder" hidden aria-label="ऑर्डर ट्रैक करें" href="/orders">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v4"/></svg>
+ <span>ट्रैक करें</span>
+</a></main>
 <dialog id="sheet" aria-labelledby="title">
 <div class="flex top"><h2 id="title" tabindex="-1">आपकी टोकरी</h2><button class="close" aria-label="बंद करें" id="close">×</button></div>
 <div id="edit">
@@ -101,7 +105,7 @@
 </div>
 <div id="review" hidden>
 <button id="back">टोकरी बदलें</button>
-<a href="/orders" id="track" hidden>ऑर्डर की स्थिति देखें</a><p id="ref"></p><p id="progress" role="status" hidden></p><section id="summary"></section>
+<section id="summary"></section>
 <div class="flex mini"><span>सब्ज़ियों का कुल</span><b id="reviewSubtotal"></b></div>
 <div class="flex mini"><span>डिलीवरी</span><b id="fee"></b></div>
 <div class="flex total"><b>कुल भुगतान</b><strong id="total"></strong></div>
@@ -110,13 +114,11 @@
  <h3>डिलीवरी के लिए संपर्क</h3>
  <label for="buyerName">आपका नाम</label><input required id="buyerName" maxlength="60" autocomplete="name" placeholder="अपना नाम लिखें">
  <label for="buyerPhone">फ़ोन नंबर</label><input required id="buyerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 अंकों का मोबाइल नंबर">
- <small>यह नाम और नंबर ऑर्डर के साथ दुकान को मिलेगा।</small>
+ <small>यह नंबर अगले ऑर्डर में अपने आप भरा रहेगा। आप इसे बदल सकते हैं।</small>
 </section>
 <div class="notice"><b id="step">सामान मिलने पर भुगतान</b><p id="how">नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।</p></div>
 <div id="sent" role="status"></div>
-<div class="fixedAction"><button class="bar" id="place">ऑर्डर सेव करें</button><a hidden class="bar" id="order" target="_blank" rel="noopener noreferrer">WhatsApp पर भेजें</a></div>
-<button id="copy">सूची कॉपी करें</button><div id="copied" role="status"></div>
-<textarea id="manual" readonly hidden aria-label="ऑर्डर की सूची" rows="5"></textarea>
+<div class="fixedAction"><button class="bar" id="place">ऑर्डर सेव करें</button></div>
 <div class="support"><a href="tel:+918808461046">दुकान पर कॉल करें</a></div>
 </div></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">

@@ -1,5 +1,5 @@
 const data=[["आलू","1 किलो",30,"aloo alu potato"],["प्याज़","1 किलो",40,"pyaj pyaz onion"],["टमाटर","1 किलो",35,"tamatar tomato"],["फूलगोभी","1 नग",40,"phool gobhi gobi cauliflower"],["भिंडी","500 ग्राम",30,"bhindi okra"],["बैंगन","500 ग्राम",20,"baingan brinjal"],["लौकी","1 किलो",30,"lauki bottle gourd"],["खीरा","500 ग्राम",20,"kheera khira cucumber"],["गाजर","500 ग्राम",25,"gajar carrot"],["मटर","500 ग्राम",40,"matar peas"],["शिमला मिर्च","250 ग्राम",25,"shimla mirch capsicum"],["पालक","1 गड्डी",15,"palak spinach"],["धनिया","1 गड्डी",10,"dhania dhaniya coriander"],["हरी मिर्च","100 ग्राम",10,"hari mirch chilli"],["अदरक","100 ग्राम",15,"adrak ginger"],["लहसुन","100 ग्राम",20,"lahsun garlic"]]
-const [search,list,cart,sheet,items,sum,order]=['search','list','cart','sheet','items','sum','order'].map(id=>document.getElementById(id))
+const [search,list,cart,sheet,items,sum]=['search','list','cart','sheet','items','sum'].map(id=>document.getElementById(id))
 let q=data.map(()=>0)
 try{let a=JSON.parse(localStorage.sabzi1);if(Array.isArray(a)&&a.length===q.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=99))q=a}catch{}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/़/g,'').trim()
@@ -79,7 +79,7 @@ function draw(){
  items.innerHTML=q.map((n,i)=>n?row(i,true):'').join('')
  sum.textContent='₹'+total
 }
-let active, draft='', actionId=0
+let active,actionId=0
 function edit(){
  complete=false
  unlock()
@@ -92,9 +92,7 @@ function edit(){
  $('check').textContent=tr('ऑर्डर जाँचें')
  $('error').textContent=''
  $('confirm').hidden=true
- $('manual').hidden=true
- $('sent').textContent=$('copied').textContent=''
- order.removeAttribute('href')
+ $('sent').textContent=''
  sheet.scrollTop=0
  if(sheet.open)$('title').focus()
 }
@@ -123,47 +121,26 @@ sheet.onclose=()=>{
 }
 search.oninput=()=>{selectCategory(0);document.querySelector('.tools').scrollIntoView()}
 let pending
-function review({rows,subtotal,deliveryFee,total,freeSamosas,ref}){
- const saved=ref.length===12
- complete=saved
- $('back').hidden=saved
- $('orderContact').hidden=saved
- if(!saved){
-  const profile=window.shopCustomer?.profile
-  $('buyerName').value=profile?.name||''
-  $('buyerPhone').value=profile?.phone||''
- }
- $('step').textContent=saved?tr('WhatsApp पर भेजें · 9236537415'):tr('सामान मिलने पर भुगतान')
- $('how').textContent=saved?tr('मैसेज में अपना नाम और पूरा पता जोड़कर भेजें। दुकान से जवाब मिलने पर ऑर्डर पक्का होगा।'):tr('नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।')
- if(saved){q.fill(0);save()}
- if(!saved)pending={q:[...q],revision,expectedTotal:total,key:crypto.randomUUID()}
- $('place').hidden=saved
- order.hidden=!saved
- document.getElementById("track").hidden=!saved
- watchOrder(saved?ref:"")
- $('copy').hidden=!saved
- $('ref').hidden=!saved
+function review({rows,subtotal,deliveryFee,total,freeSamosas}){
+ const profile=window.shopCustomer?.profile
+ $('buyerName').value=profile?.name||''
+ $('buyerPhone').value=profile?.phone||''
+ pending={q:[...q],revision,expectedTotal:total,key:crypto.randomUUID()}
  $('sent').textContent=''
- const fee=deliveryFee?'₹'+deliveryFee:tr('मुफ़्त')
  $('reviewSubtotal').textContent='₹'+subtotal
- $('ref').textContent=tr('ऑर्डर #')+ref
  $('summary').replaceChildren()
- const lines=rows.map(({name,unit,qty,amount})=>{
+ for(const {name,unit,qty,amount} of rows){
   const row=document.createElement('div'),label=document.createElement('span'),cost=document.createElement('b')
   row.className='flex'
   label.textContent=tr(name)+' · '+tr(unit)+' × '+qty
   cost.textContent='₹'+amount
   row.append(label,cost)
   $('summary').append(row)
-  return label.textContent+' = '+cost.textContent
- })
- $('fee').textContent=fee
+ }
+ $('fee').textContent=deliveryFee?'₹'+deliveryFee:tr('मुफ़्त')
  $('total').textContent='₹'+total
  $('note').hidden=!freeSamosas
- if(freeSamosas)lines.push(tr('2 समोसे मुफ़्त'))
- draft=[tr('नमस्ते, मेरा ऑर्डर #')+ref,...lines,tr('सब्ज़ियों का कुल ₹')+subtotal,tr('डिलीवरी – ')+fee,tr('कुल भुगतान')+' ₹'+total,tr('कृपया डिलीवरी का समय और कुल रकम बताएँ।\nनाम और पता – ')].join('\n')
- if(saved)order.href='https://wa.me/919236537415?text='+encodeURIComponent(draft)
- $('title').textContent=saved?tr('ऑर्डर सेव हो गया'):tr('अपना ऑर्डर जाँचें')
+ $('title').textContent=tr('अपना ऑर्डर जाँचें')
  $('edit').hidden=true
  $('review').hidden=false
  sheet.scrollTop=0
@@ -236,59 +213,41 @@ $('place').onclick=async()=>{
   if(r.status===429){$('sent').textContent=tr('एक मिनट बाद फिर कोशिश करें।');return}
   if(!r.ok)throw Error()
   const saved=await r.json()
-  if(id===actionId)review(saved)
+  if(id!==actionId)return
+  if(!/^[A-F0-9]{12}$/.test(saved.ref))throw Error()
+  complete=true
+  q.fill(0)
+  save()
+  if(window.shopCustomer?.profile)window.shopCustomer.profile.phone=saved.customer?.phone||phone
+  sheet.close()
+  location.assign('/orders?ref='+saved.ref+'#placed')
  }catch{if(id===actionId)$('sent').textContent=tr('सेव नहीं हो पाया। इंटरनेट और कुकी की सेटिंग जाँचें और फिर कोशिश करें।')}
  finally{$('orderContact').inert=false;submitting=false;$('close').disabled=false;b.textContent=tr('ऑर्डर सेव करें');b.disabled=false;$('back').disabled=false}
 }
 sheet.oncancel=e=>{if(submitting)e.preventDefault()}
-order.onclick=e=>{
- if(!navigator.onLine){e.preventDefault();$('sent').textContent=tr('इंटरनेट कनेक्शन जाँचें।');return}
- $('sent').textContent=tr('भेजने से पहले WhatsApp चैट जाँचें। दोबारा भेजने पर वही ऑर्डर नंबर इस्तेमाल करें।')
-}
-async function copy(text,status,area){
- try{await navigator.clipboard.writeText(text);status.textContent=tr('कॉपी हो गया। WhatsApp में पेस्ट करें।')}
- catch{area.hidden=false;area.value=text;area.focus();area.select();status.textContent=tr('चुने हुए टेक्स्ट को कॉपी करें।')}
-}
-$('copy').onclick=()=>copy(draft,$('copied'),$('manual'))
+
 sync()
 setInterval(sync,20000)
 document.addEventListener('visibilitychange',sync)
 window.addEventListener('online',sync)
 $('retry').onclick=sync
 
-let watching='',pollStatus
-function watchOrder(ref){
- clearTimeout(pollStatus)
- watching=ref
- $('progress').hidden=!ref
- $('progress').textContent=ref?tr('दुकान की पुष्टि बाकी है'):''
- if(!ref)return
- async function refreshOrder(){
-  if(watching!==ref)return
-  if(!document.hidden){
-   try{
-    const r=await fetch('/api/history',{cache:'no-store',signal:AbortSignal.timeout(9000)})
-    if(!r.ok)throw Error()
-    const item=(await r.json()).find(o=>o.ref===ref)
-    if(watching!==ref)return
-    if(!item)throw Error()
-    const labels=[tr('दुकान की पुष्टि बाकी है'),tr('ऑर्डर पक्का है'),tr('डिलीवरी हो गई'),tr('ऑर्डर रद्द हुआ'),tr('पैक हो गया'),tr('डिलीवरी के लिए निकल गया')]
-    $('progress').textContent=labels[item.state]
-    if(item.state!==0){
-     $('step').textContent=tr('ऑर्डर #')+ref
-     $('how').textContent=tr('पुराने ऑर्डर और जानकारी के लिए मेरे ऑर्डर खोलें।')
-     order.hidden=true
-     $('copy').hidden=true
-     $('sent').textContent=''
-    }
-    if([2,3].includes(item.state))return
-   }catch{if(watching===ref)$('progress').textContent=tr('स्थिति नहीं मिली। फिर कोशिश जारी है।')}
-  }
-  if(watching===ref)pollStatus=setTimeout(refreshOrder,5000)
- }
- pollStatus=setTimeout(refreshOrder,5000)
+// Only the signed-in buyer's open orders can supply a tracking shortcut.
+async function refreshShortcut(){
+ const shortcut=$('returnOrder')
+ if(document.hidden||!shortcut||!window.shopCustomer?.signed)return
+ try{
+  const r=await fetch('/api/history?active=1',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+  if(!r.ok)throw Error()
+  const [latest]=await r.json()
+  shortcut.hidden=!latest
+  if(latest)shortcut.href='/orders?ref='+encodeURIComponent(latest.ref)
+ }catch{ /* Keep the last working shortcut while reconnecting. */ }
 }
-sheet.addEventListener('close',()=>watchOrder(''))
+refreshShortcut()
+setInterval(()=>{if(!$('returnOrder').hidden)refreshShortcut()},15000)
+document.addEventListener('visibilitychange',refreshShortcut)
+window.addEventListener('online',refreshShortcut)
 
 function setupProfile(me){
  if(!me?.signed)return

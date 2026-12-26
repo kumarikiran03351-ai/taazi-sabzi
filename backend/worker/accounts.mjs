@@ -87,7 +87,9 @@ async function shop(req,url,env,user,ctx){
   if(path==='/api/me'){
    const challenge=cookie(req,'__Host-google')
    const nonce=challenge.length===72?challenge:opaque()
-   const profile=user?await env.DB.prepare('SELECT display_name AS name,COALESCE(contact_phone,verified_phone) AS phone,language FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
+   const profile=user?await env.DB.prepare(`SELECT display_name AS name,COALESCE(contact_phone,
+    (SELECT json_extract(detail,'$.customer.phone') FROM shop_orders WHERE buyer=? ORDER BY id DESC LIMIT 1),
+    verified_phone) AS phone,language FROM shop_profiles WHERE subject=?`).bind(buyer,user.subject).first():null
    const language=profile?.language||''
    if(profile)delete profile.language
    const res=json({language,profile,google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
@@ -98,7 +100,15 @@ async function shop(req,url,env,user,ctx){
   if(path!=='/api/history')return fail(405)
   const all=url.searchParams.has('all')
   if(all&&!admin)return fail(403)
-  if(!all&&!buyer)return json([])
+  if(!all&&!buyer)return url.searchParams.has('ref')?fail(403):json([])
+  const ref=url.searchParams.get('ref')
+  if(ref!==null){
+   if(all||!/^[A-F0-9]{12}$/.test(ref))return fail(400)
+   const row=await env.DB.prepare('SELECT ref,created,detail,state FROM shop_orders WHERE buyer=? AND ref=?').bind(buyer,ref).first()
+   if(!row)return fail(404)
+   const {customer,...detail}=JSON.parse(row.detail)
+   return json({...row,detail,phone:customer?.phone||''})
+  }
   const cursor=Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER
   const active=url.searchParams.has('active')
   const source=all?`SELECT id,ref,created,detail,state,p.display_name AS savedName,COALESCE(p.contact_phone,p.verified_phone) AS savedPhone
@@ -196,7 +206,14 @@ async function shop(req,url,env,user,ctx){
  if(input.expectedTotal!==undefined&&input.expectedTotal!==detail.total)return fail(409)
  const ref=crypto.randomUUID().slice(0,13).replace('-','').toUpperCase()
  const now=Date.now()
- const result=await env.DB.prepare('INSERT OR IGNORE INTO shop_orders (ref,buyer,request_key,created,detail) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM shop_orders WHERE buyer=? AND created>?)<10 AND COALESCE((SELECT revision FROM inventory WHERE id=1),0)=?').bind(ref,buyer,key,now,JSON.stringify(detail),buyer,now-60000,revision).run()
+ const insert=env.DB.prepare('INSERT OR IGNORE INTO shop_orders (ref,buyer,request_key,created,detail) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM shop_orders WHERE buyer=? AND created>?)<10 AND COALESCE((SELECT revision FROM inventory WHERE id=1),0)=?').bind(ref,buyer,key,now,JSON.stringify(detail),buyer,now-60000,revision)
+ // Both writes commit together. A rejected order or replay must not change the saved phone.
+ let result
+ if(user&&input.customer){
+  const remember=env.DB.prepare(`UPDATE shop_profiles SET contact_phone=? WHERE subject=?
+   AND EXISTS(SELECT 1 FROM shop_orders WHERE ref=? AND buyer=? AND request_key=?)`).bind(customer.phone,user.subject,ref,buyer,key)
+  ;[result]=await env.DB.batch([insert,remember])
+ }else result=await insert.run()
  if(result.meta.changes){const task=broadcast(env,url.origin).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(task);else await task;return json({ref,...detail})}
  const saved=await existing()
  return saved?json({ref:saved.ref,...JSON.parse(saved.detail)}):fail(429)

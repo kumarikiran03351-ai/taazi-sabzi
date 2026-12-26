@@ -14,6 +14,11 @@ export default async function handler(req,res){
   const target=new URL(key==='panel'?'/admin':'/api/'+key,origin)
   if(key==='me'&&url.searchParams.has('login'))target.searchParams.set('login','1')
   if(key==='history'){
+   const ref=url.searchParams.get('ref')
+   if(ref!==null){
+    if(!/^[A-F0-9]{12}$/.test(ref))return fail(400)
+    target.searchParams.set('ref',ref)
+   }
    const before=url.searchParams.get('before')
    if(before&&/^\d{1,16}$/.test(before))target.searchParams.set('before',before)
    for(const name of ['all','active'])if(url.searchParams.has(name))target.searchParams.set(name,'1')

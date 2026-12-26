@@ -8,7 +8,14 @@ db.exec(readFileSync('drizzle/0003_alerts.sql','utf8'))
 db.exec(readFileSync('drizzle/0004_profiles.sql','utf8'))
 db.exec(readFileSync('drizzle/0005_contact.sql','utf8'))
 db.exec(readFileSync('drizzle/0006_preferences.sql','utf8'))
-export const env={DB:{prepare(sql){
+export const env={DB:{batch(statements){
+ db.exec('BEGIN')
+ try{
+  const results=statements.map(statement=>statement.run())
+  db.exec('COMMIT')
+  return results
+ }catch(error){db.exec('ROLLBACK');throw error}
+},prepare(sql){
  const stmt=db.prepare(sql)
  return {all:()=>({results:stmt.all()}),first:()=>stmt.get(),bind:(...args)=>({first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})})}
 }}}

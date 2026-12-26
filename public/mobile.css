@@ -194,3 +194,8 @@ html[lang=en] .promos .hero strong{font-size:clamp(18px,5.45vw,30px)}
 .introCard [data-choice]:after{content:'→'}
 .introCard button:disabled{opacity:.55}
 #languageStatus:not(:empty){margin-top:12px;color:#8b3618}
+
+#returnOrder{position:fixed;z-index:4;right:max(15px,calc((100vw - 634px)/2));bottom:calc(17px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;color:white;background:#064832;border:3px solid white;box-shadow:0 6px 20px #073f3445;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-weight:700;font-size:12px;transition:bottom .18s}
+#returnOrder svg{width:25px;height:25px;color:#ffe078}
+#returnOrder:after{content:'';position:absolute;top:1px;right:1px;width:11px;height:11px;background:#63d989;border:2px solid white;border-radius:50%}
+#cart:not([hidden])+#returnOrder{bottom:calc(94px + env(safe-area-inset-bottom))}

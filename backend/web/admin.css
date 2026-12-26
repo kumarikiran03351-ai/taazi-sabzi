@@ -70,3 +70,47 @@
 @media(max-width:370px){#console .brand{font-size:16px;gap:7px}.brand a{font-size:12px}#console #history section{padding:12px}.dock a{font-size:13px}}
 
 #history .giftLine{background:#fff2c9;color:#68480c;font-weight:700;margin:12px 0;padding:10px 13px;border-radius:12px}
+
+/* Individual order receipt and tracking */
+#trackingPage{max-width:540px;background:#f4f8f4;padding:0 16px calc(24px + env(safe-area-inset-bottom));min-height:100dvh}
+#trackingPage header{align-items:center;padding:15px 0}
+.shopBack{display:flex;align-items:center;gap:7px}
+.shopBack svg{width:21px;height:21px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#trackingMessage:not(:empty){padding:12px;background:#fff4d3;border-radius:12px;color:#734410}
+#trackingMessage:empty{display:none}
+.receiptHero{text-align:center;padding:8px 0 20px;background:radial-gradient(ellipse closest-side,#e1f6df,transparent)}
+#receiptMark{width:84px;height:84px}
+.receiptHero h1{color:#075136;font-size:clamp(23px,6vw,30px);margin:5px 0 2px}
+#receiptCode{font-weight:650;color:#325842;margin:0}
+#receiptDate{margin:5px 0}
+#trackingBody section{border:1px solid #dde8de;background:#fff;border-radius:21px;margin-bottom:14px;padding:18px;box-shadow:0 4px 16px #073c2405}
+#trackingBody h2{font-size:19px;line-height:1.4;margin:0;color:#103e2b}
+#trackingBody #addressPrompt{background:#fff9e6;border-color:#f4e3ac}
+#addressPrompt p{margin:6px 0 13px;font-size:15px;line-height:1.55;color:#574c31}
+#sendAddress,.receiptCall{display:block;text-align:center;background:#087346;color:white;padding:13px;border-radius:14px}
+#copyReceipt{width:100%;background:none;border:0;color:#185638;min-height:38px;margin:5px 0 -9px;padding:6px}
+#manualCopy{width:100%;margin:10px 0;font:inherit}
+#freshness{font-size:12px;color:#587262}
+#freshness:not(:empty):before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;background:#0d9a53;border-radius:50%}
+#milestones{list-style:none;margin:17px 0 0;padding:0}
+#milestones li{position:relative;padding:0 0 17px 34px;line-height:24px;color:#66736b}
+#milestones li:last-child{padding-bottom:0}
+#milestones li:not(:last-child):after{content:'';position:absolute;background:#dce5df;top:22px;left:10px;width:2px;height:calc(100% - 20px)}
+#milestones li:before{content:'';position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:2px solid #dce5df;display:grid;place-items:center;font-size:14px;line-height:1}
+#milestones li.past:after,#milestones li.past:before,#milestones li.here:before{background:#0b804b;border-color:#0b804b}
+#milestones li.past:before,#milestones li.here:before{content:'✓';color:white;font-weight:bold}
+#milestones li.here:before{box-shadow:0 0 0 4px #ddf4df}
+#milestones li.here{color:#075635;font-weight:750}
+#milestones li.past{color:#245638}
+.bill .pair{margin:11px 0;font-size:15px}
+#receiptLines{padding-bottom:2px;border-bottom:1px solid #e5eee5}
+#receiptGift{background:#fff3cb;border-radius:11px;padding:9px 12px;font-weight:650;color:#704409}
+.bill .payable{font-size:19px;border-top:1px solid #dfeae0;padding-top:13px;color:#06553a}
+#receiptContact{margin:10px 0 0}
+.receiptCall{color:#07583b;background:#e0f2e6}
+@media(prefers-reduced-motion:no-preference){
+ #receiptMark.celebrate{animation:receiptPop .55s cubic-bezier(.18,.9,.3,1.4) both}
+ #receiptMark.celebrate path{stroke-dasharray:56;animation:receiptTick .5s .22s ease-out both}
+ @keyframes receiptPop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+ @keyframes receiptTick{from{stroke-dashoffset:56}to{stroke-dashoffset:0}}
+}

@@ -2,6 +2,7 @@ const by=id=>document.getElementById(id),params=new URLSearchParams(location.sea
 const embedded=!!by('inbox')
 const all=embedded||params.has('all'),manage=params.has('manage'),states=[tr('दुकान की पुष्टि बाकी है'),tr('ऑर्डर पक्का है'),tr('डिलीवरी हो गई'),tr('रद्द हुआ'),tr('पैक हो गया'),tr('डिलीवरी के लिए निकल गया')]
 let me
+const trackingRef=!all&&!manage&&/^[A-F0-9]{12}$/.test(params.get('ref')||'')?params.get('ref'):''
 const say=s=>by('notice').textContent=s
 const post=(path,data)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
 function element(parent,type,text){
@@ -47,6 +48,7 @@ function render({ref,created,detail,state,customer}){
  }
  const fee=priced?tr('डिलीवरी – ')+(detail.deliveryFee?'₹'+detail.deliveryFee:tr('मुफ़्त')):detail.near?tr('1 किमी तक फ्री डिलीवरी'):tr('डिलीवरी का खर्च अलग से पूछें')
  element(card,'p',fee)
+ if(!all)element(card,'a',tr('ऑर्डर की स्थिति देखें')).href='/orders?ref='+encodeURIComponent(ref)
  if(all&&state===0)element(card,'p',tr('WhatsApp पर ऑर्डर नंबर और पता मिलाकर ही पक्का करें।'))
  if(all&&action[state]){
   const row=element(card,'div','');row.className='controls'
@@ -184,7 +186,97 @@ function start(){
  window.addEventListener('online',show)
  show()
 }
+function trackReceipt(ref){
+ const page=by('trackingPage'),message=by('trackingMessage')
+ by('orderList').hidden=true
+ page.hidden=false
+ document.title=tr('ऑर्डर की स्थिति')+' · #'+ref
+ let first=true,previous=-1,finished=false,checking=false,receiptTimer
+ const placed=location.hash==='#placed'
+ if(placed)history.replaceState(null,'',location.pathname+location.search)
+ function fillBill({detail,created,phone}){
+  by('receiptCode').textContent=tr('ऑर्डर #')+ref
+  by('receiptDate').textContent=new Date(created).toLocaleString(english?'en-IN':'hi-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
+  const lines=[tr('नमस्ते, मेरा ऑर्डर #')+ref]
+  for(const item of detail.rows){
+   const row=element(by('receiptLines'),'div','')
+   row.className='pair'
+   const description=tr(item.name)+' · '+tr(item.unit)+' × '+item.qty
+   element(row,'span',description)
+   element(row,'strong','₹'+item.amount)
+   lines.push(description+' = ₹'+item.amount)
+  }
+  by('receiptGift').hidden=detail.freeSamosas!==2
+  if(detail.freeSamosas===2)lines.push(tr('2 समोसे मुफ़्त'))
+  const sum=detail.subtotal??detail.total
+  const fee=Number.isInteger(detail.deliveryFee)?(detail.deliveryFee?'₹'+detail.deliveryFee:tr('मुफ़्त')):detail.near?tr('मुफ़्त'):tr('खर्च दुकान से पूछें')
+  by('receiptSum').textContent='₹'+sum
+  by('receiptFee').textContent=fee
+  by('receiptTotal').textContent='₹'+detail.total
+  if(phone){
+   by('receiptContact').hidden=false
+   by('receiptContact').textContent=tr('फ़ोन नंबर')+' · '+phone
+  }
+  lines.push(tr('सब्ज़ियों का कुल ₹')+sum,tr('डिलीवरी – ')+fee,tr('कुल ₹')+detail.total,tr('कृपया समय और कुल रकम बताएँ।\nनाम और पता – '))
+  const text=lines.join('\n')
+  by('sendAddress').href='https://wa.me/919236537415?text='+encodeURIComponent(text)
+  by('copyReceipt').onclick=async()=>{
+   try{await navigator.clipboard.writeText(text);by('copyResult').textContent=tr('कॉपी हो गया। WhatsApp में पेस्ट करें।')}
+   catch{
+    const box=by('manualCopy')
+    box.hidden=false;box.value=text;box.select()
+    by('copyResult').textContent=tr('चुने हुए टेक्स्ट को कॉपी करें।')
+   }
+  }
+ }
+ function paint(item){
+  const state=item.state
+  if(first){
+   fillBill(item)
+   by('trackingBody').hidden=false
+   if(placed&&state!==3)by('receiptMark').classList.add('celebrate')
+   first=false
+  }
+  finished=state===2||state===3
+  if(state!==previous){
+   by('receiptMark').hidden=state===3
+   by('receiptHeadline').textContent=state===0?tr('ऑर्डर मिल गया'):states[state]
+   by('addressPrompt').hidden=state!==0
+   by('paymentHint').hidden=finished
+   by('orderSteps').hidden=state===3
+   const stage=steps.indexOf(state)
+   Array.from(by('milestones').children).forEach((li,index)=>{
+    const current=index===stage
+    li.className=current?'here':index<stage?'past':''
+    if(current)li.setAttribute('aria-current','step')
+    else li.removeAttribute('aria-current')
+   })
+   previous=state
+  }
+  by('freshness').textContent=finished?'':new Date().toLocaleTimeString(english?'en-IN':'hi-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+ }
+ async function refresh(){
+  clearTimeout(receiptTimer)
+  if(document.hidden||finished||checking)return
+  checking=true
+  try{
+   const r=await fetch('/api/history?ref='+ref,{cache:'no-store',signal:AbortSignal.timeout(10000)})
+   if([403,404].includes(r.status)){finished=true;by('trackingBody').hidden=true;message.textContent=tr('इस खाते में यह ऑर्डर नहीं मिला।');return}
+   if(!r.ok)throw Error()
+   const item=await r.json()
+   if(item.ref!==ref)throw Error()
+   paint(item)
+   message.textContent=''
+  }catch{message.textContent=tr('स्थिति नहीं मिली। फिर कोशिश जारी है।')}
+  finally{checking=false;if(!finished&&!document.hidden)receiptTimer=setTimeout(refresh,5000)}
+ }
+ window.addEventListener('online',refresh)
+ document.addEventListener('visibilitychange',refresh)
+ refresh()
+}
+
 async function init(){
+ if(trackingRef){by('orderList').hidden=true;by('trackingPage').hidden=false}
  const res=await fetch('/api/me?login=1',{cache:'no-store'})
  if(!res.ok)throw Error()
  me=await res.json()
@@ -201,6 +293,8 @@ async function init(){
   }catch{}
   applyStoreLanguage(me.language)
  }
+ if(trackingRef&&(me.signed||!me.google)){trackReceipt(trackingRef);return}
+ if(trackingRef){by('trackingPage').hidden=true;by('orderList').hidden=false}
  by('panel').hidden=!me.admin
  by('liveLink').hidden=all||!me.admin
  if(manage&&me.admin){location.replace('/admin');return}
@@ -231,7 +325,7 @@ async function init(){
     try{
      authError(tr('खाता जाँच रहे हैं…'));const result=await post('/api/google',{credential})
      if(!result.ok)throw Error()
-     location.replace(manage||all?'/admin':params.has('login')?'/':'/orders')
+     location.replace(manage||all?'/admin':trackingRef?'/orders?ref='+trackingRef:params.has('login')?'/':'/orders')
     }catch{authError(tr('लॉग इन नहीं हुआ। पेज फिर खोलें और दोबारा कोशिश करें।'))}
    }})
    google.accounts.id.renderButton(by('google'),{type:'standard',size:'large',locale:english?'en':'hi',shape:'pill',width:Math.min(320,by('google').clientWidth)})
@@ -248,4 +342,8 @@ async function init(){
 }
 
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-init().catch(()=>say(tr('पेज नहीं खुला। इंटरनेट जाँचें और फिर कोशिश करें।')))
+init().catch(()=>{
+ const error=tr('पेज नहीं खुला। इंटरनेट जाँचें और फिर कोशिश करें।')
+ if(trackingRef)by('trackingMessage').textContent=error
+ else say(error)
+})

@@ -1,5 +1,38 @@
 <!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>मेरे ऑर्डर | ताज़ी सब्ज़ियाँ</title><link rel="stylesheet" href="/admin.css">
-<main class="orders"><header><a href="/">सब्ज़ियाँ खरीदें</a><a id="panel" hidden href="/admin#rates">रेट और स्टॉक</a></header>
+<main id="trackingPage" hidden>
+ <header><a href="/" class="shopBack"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>होम</a><a href="/orders">मेरे ऑर्डर</a></header>
+ <p id="trackingMessage" role="status">ऑर्डर देख रहे हैं…</p>
+ <div id="trackingBody" hidden>
+  <div class="receiptHero">
+   <svg id="receiptMark" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#e4f8e6"/><circle cx="44" cy="44" r="33" fill="#087547"/><path d="M28 44l11 11 22-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h1 id="receiptHeadline" aria-live="polite"></h1>
+   <p id="receiptCode"></p>
+   <small id="receiptDate"></small>
+  </div>
+  <section id="addressPrompt">
+   <h2>डिलीवरी का पता भेजें</h2>
+   <p>अगर पता नहीं भेजा है तो WhatsApp पर अपना नाम और पता भेजें। दुकान इसके बाद ऑर्डर पक्का करेगी।</p>
+   <a id="sendAddress" target="_blank" rel="noopener noreferrer">WhatsApp पर भेजें</a>
+   <button id="copyReceipt">सूची कॉपी करें</button>
+   <small role="status" id="copyResult"></small><textarea id="manualCopy" readonly hidden rows="5" aria-label="ऑर्डर की सूची"></textarea>
+  </section>
+  <section id="orderSteps">
+   <div class="pair"><h2>ऑर्डर की स्थिति</h2><span id="freshness"></span></div>
+   <ol id="milestones"><li>ऑर्डर मिल गया</li><li>ऑर्डर पक्का है</li><li>पैक हो गया</li><li>डिलीवरी के लिए निकल गया</li><li>डिलीवरी हो गई</li></ol>
+  </section>
+  <section class="bill">
+   <h2>ऑर्डर का विवरण</h2><div id="receiptLines"></div>
+   <p id="receiptGift" hidden>2 समोसे मुफ़्त</p>
+   <div class="pair"><span>सब्ज़ियों का कुल</span><span id="receiptSum"></span></div>
+   <div class="pair"><span>डिलीवरी</span><span id="receiptFee"></span></div>
+   <div class="pair payable"><strong>कुल भुगतान</strong><strong id="receiptTotal"></strong></div>
+   <small id="paymentHint">सामान मिलने पर नकद या UPI से भुगतान करें।</small>
+   <p id="receiptContact" hidden></p>
+  </section>
+  <a class="receiptCall" href="tel:+918808461046">दुकान पर कॉल करें</a>
+ </div>
+</main>
+<main class="orders" id="orderList"><header><a href="/">सब्ज़ियाँ खरीदें</a><a id="panel" hidden href="/admin#rates">रेट और स्टॉक</a></header>
 <h1 id="title">मेरे ऑर्डर</h1><p id="who"></p><section id="signin" hidden><h2 id="prompt">Google से लॉग इन करें</h2><p id="reason">इस ब्राउज़र के पुराने ऑर्डर आपके खाते से जुड़ जाएँगे। फिर आप उन्हें दूसरे फ़ोन पर भी देख सकेंगे।</p><div id="google"></div><p id="authError" role="alert"></p><details><summary>आपकी जानकारी का इस्तेमाल</summary><p>Google और Supabase आपके खाते की पहचान करते हैं। दुकान आपकी ईमेल और खाते की पहचान का इस्तेमाल ऑर्डर दिखाने और एडमिन की अनुमति जाँचने के लिए करती है। साझा फ़ोन पर काम पूरा होने के बाद लॉग आउट करें।</p></details></section><a id="liveLink" class="primary" hidden href="/admin">लाइव ऑर्डर देखें</a><button id="exit" hidden>लॉग आउट</button>
 <div id="live" hidden><div class="sync"><span id="stamp">अपडेट हो रहा है…</span><button id="refresh">अभी देखें</button></div><div id="desk" hidden><button id="bell" disabled>फ़ोन पर सूचना चालू करें</button><small id="hint" role="status"></small><div class="tabs"><button id="active">चालू ऑर्डर</button><button id="everything">सभी ऑर्डर</button></div></div></div><p id="notice" role="status">ऑर्डर देख रहे हैं…</p><section id="history"></section><button hidden id="next">और पुराने ऑर्डर</button><div class="helpdesk"><b>मदद चाहिए?</b><a href="tel:+918808461046">कॉल करें</a><a href="https://wa.me/919236537415" rel="noreferrer" target="_blank">WhatsApp</a></div></main>
 <script src="/language.js"></script><script src="/orders.js"></script></html>

@@ -1,6 +1,17 @@
 let english=false
 try{english=localStorage.getItem('greensLanguage')==='en'}catch{}
 const translations={
+ "ट्रैक करें":"Track",
+ "ऑर्डर ट्रैक करें":"Track your order",
+ "होम":"Home",
+ "ऑर्डर मिल गया":"Order received",
+ "ऑर्डर की स्थिति":"Order status",
+ "ऑर्डर का विवरण":"Order details",
+ "डिलीवरी का पता भेजें":"Send your delivery address",
+ "अगर पता नहीं भेजा है तो WhatsApp पर अपना नाम और पता भेजें। दुकान इसके बाद ऑर्डर पक्का करेगी।":"If you haven’t already, send your name and address on WhatsApp so the shop can confirm your order.",
+ "इस खाते में यह ऑर्डर नहीं मिला।":"We couldn’t find this order in your account.",
+ "यह नंबर अगले ऑर्डर में अपने आप भरा रहेगा। आप इसे बदल सकते हैं।":"This number will be filled in next time. You can change it.",
+
  "आज के ऑफ़र":"Today’s offers",
  "₹79 या उससे ज़्यादा पर":"On orders of ₹79 or more",
  "₹200 या उससे ज़्यादा पर":"On orders of ₹200 or more",
