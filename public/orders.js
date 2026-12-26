@@ -10,6 +10,22 @@ function element(parent,type,text){
 }
 const steps=[0,1,4,5,2],action={0:tr('ऑर्डर पक्का करें'),1:tr('पैक हो गया'),4:tr('डिलीवरी के लिए भेजें'),5:tr('डिलीवरी हो गई')}
 let active=all,pages=1,saving=false,last=null,latest=null,timer
+function paymentText(payment){
+ if(payment?.method==='cod')return tr('डिलीवरी पर नकद')
+ if(payment?.method==='upi')return payment.status==='paid'?tr('UPI · भुगतान मिला'):tr('UPI · पुष्टि बाकी है')
+ return ''
+}
+async function confirmPayment(ref,total){
+ if(saving||!confirm('#'+ref+' · ₹'+total+' — '+tr('बैंक में यह रकम मिल गई है?')))return
+ saving=true;generation++
+ let result
+ try{
+  const r=await post('/api/status',{op:'paid',ref,total})
+  result=r.ok?tr('UPI · भुगतान मिला'):tr('बदलाव नहीं हुआ। फिर कोशिश करें।')
+ }catch{result=tr('नेटवर्क में समस्या है। स्थिति फिर जाँचें।')}
+ saving=false;last=null
+ await show();say(result)
+}
 function render({ref,created,detail,state,customer}){
  const card=element(by('history'),'section','')
  const head=element(card,'div','');head.className='pair'
@@ -26,6 +42,15 @@ function render({ref,created,detail,state,customer}){
    dial.setAttribute('aria-label',tr('कॉल करें')+' '+customer.phone)
   }else element(contact,'small',tr('नंबर उपलब्ध नहीं'))
  }
+ if(detail.payment){
+  const box=element(card,'div','')
+  box.className='paymentLine'
+  element(box,'span',paymentText(detail.payment))
+  if(all&&detail.payment.method==='upi'&&detail.payment.status==='pending'&&state!==3){
+   const button=element(box,'button',tr('भुगतान मिला'))
+   button.onclick=()=>confirmPayment(ref,detail.total)
+  }
+ }
  const track=element(card,'div','');track.className='track'
  if(state!==3)for(const s of steps)element(track,'i','').className=steps.indexOf(s)<=steps.indexOf(state)?'done':''
  const badge=element(card,'b',states[state]);badge.className='stage'+state
@@ -40,6 +65,7 @@ function render({ref,created,detail,state,customer}){
   element(card,'div',tr('2 समोसे मुफ़्त')).className='giftLine'
   lines.push(tr('2 समोसे मुफ़्त'))
  }
+ if(detail.payment)lines.push(detail.payment.method==='cod'?tr('डिलीवरी पर नकद'):tr('ऑनलाइन UPI'))
  const priced=Number.isInteger(detail.deliveryFee)
  if(priced){
   const subtotal=tr('सब्ज़ियों का कुल ₹')+detail.subtotal
@@ -95,7 +121,7 @@ async function show(){
    orders.push(...batch);more=batch.length===25
    if(!more)break
   }
-  const signature=JSON.stringify(orders.map(o=>[o.id,o.state,o.customer]))
+  const signature=JSON.stringify(orders.map(o=>[o.id,o.state,o.customer,o.detail?.payment?.status]))
   if(signature!==last){
    const incoming=all&&latest!==null&&orders[0]?.id>latest
    latest=Math.max(latest,orders[0]?.id||0)
@@ -217,6 +243,7 @@ function trackReceipt(ref){
    by('receiptContact').hidden=false
    by('receiptContact').textContent=tr('फ़ोन नंबर')+' · '+phone
   }
+  if(detail.payment)lines.push(detail.payment.method==='cod'?tr('डिलीवरी पर नकद'):tr('ऑनलाइन UPI'))
   lines.push(tr('सब्ज़ियों का कुल ₹')+sum,tr('डिलीवरी – ')+fee,tr('कुल ₹')+detail.total,tr('कृपया समय और कुल रकम बताएँ।\nनाम और पता – '))
   const text=lines.join('\n')
   by('sendAddress').href='https://wa.me/919236537415?text='+encodeURIComponent(text)
@@ -229,6 +256,27 @@ function trackReceipt(ref){
    }
   }
  }
+ function showPayment({detail,state}){
+  const payment=detail.payment
+  if(!payment)return
+  by('paymentHint').textContent=paymentText(payment)
+  const upi=payment.method==='upi'&&state!==3
+  by('upiPanel').hidden=!upi
+  if(!upi)return
+  by('upiTitle').textContent=paymentText(payment)
+  const due=payment.status==='pending'&&state!==2
+  by('upiActions').hidden=!due
+  if(!due){by('payNow').removeAttribute('href');return}
+  const amount=detail.total
+  const fields={pa:payment.vpa,pn:'Shri Radhe Greens',tr:ref,tn:'Order '+ref,am:amount.toFixed(2),cu:'INR'}
+  by('payNow').href='upi://pay?'+Object.entries(fields).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')
+  by('payNow').textContent=tr('UPI ऐप खोलें')+' · ₹'+amount
+  by('payee').textContent=payment.vpa
+  by('copyVpa').onclick=async()=>{
+   try{await navigator.clipboard.writeText(payment.vpa);by('copyVpa').textContent=tr('कॉपी हो गया')}
+   catch{by('copyVpa').textContent=tr('ID चुनकर कॉपी करें')}
+  }
+ }
  function paint(item){
   const state=item.state
   if(first){
@@ -237,6 +285,7 @@ function trackReceipt(ref){
    if(placed&&state!==3)by('receiptMark').classList.add('celebrate')
    first=false
   }
+  showPayment(item)
   finished=state===2||state===3
   if(state!==previous){
    by('receiptMark').hidden=state===3

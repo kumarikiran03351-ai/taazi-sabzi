@@ -121,20 +121,33 @@ sheet.onclose=()=>{
 }
 search.oninput=()=>{selectCategory(0);document.querySelector('.tools').scrollIntoView()}
 let pending
-function review({rows,subtotal,deliveryFee,total,freeSamosas}){
+function paymentLabel(){
+ const online=$('online').checked&&!$('online').disabled
+ $('payHelp').textContent=$('online').disabled?tr('ऑनलाइन भुगतान अभी उपलब्ध नहीं है।'):online?tr('ऑर्डर के बाद UPI ऐप खोलें। दुकान भुगतान की पुष्टि करेगी।'):tr('सामान मिलने पर नकद दें।')
+ $('place').textContent=(online?tr('ऑर्डर करें और UPI से दें'):tr('ऑर्डर करें'))+' · ₹'+pending.expectedTotal
+}
+$('paymentChoice').onchange=paymentLabel
+function review({rows,subtotal,deliveryFee,total,freeSamosas,upiEnabled}){
  const profile=window.shopCustomer?.profile
  $('buyerName').value=profile?.name||''
  $('buyerPhone').value=profile?.phone||''
  pending={q:[...q],revision,expectedTotal:total,key:crypto.randomUUID()}
  $('sent').textContent=''
+ $('online').disabled=!upiEnabled
+ if(!upiEnabled)$('cash').checked=true
+ paymentLabel()
  $('reviewSubtotal').textContent='₹'+subtotal
  $('summary').replaceChildren()
  for(const {name,unit,qty,amount} of rows){
   const row=document.createElement('div'),label=document.createElement('span'),cost=document.createElement('b')
-  row.className='flex'
-  label.textContent=tr(name)+' · '+tr(unit)+' × '+qty
+  row.className='billItem'
+  const image=document.createElement('div'),measure=document.createElement('small')
+  image.className='photo v'+data.findIndex(product=>product[0]===name)
+  label.textContent=tr(name)
+  measure.textContent=tr(unit)+' × '+qty
+  label.append(measure)
   cost.textContent='₹'+amount
-  row.append(label,cost)
+  row.append(image,label,cost)
   $('summary').append(row)
  }
  $('fee').textContent=deliveryFee?'₹'+deliveryFee:tr('मुफ़्त')
@@ -195,6 +208,8 @@ $('place').onclick=async()=>{
   $('sent').textContent=tr('सही 10 अंकों का मोबाइल नंबर लिखें।');$('buyerPhone').focus();return
  }
  pending.customer={name,phone}
+ pending.paymentMethod=$('online').checked&&!$('online').disabled?'upi':'cod'
+ $('paymentChoice').disabled=true
  $('sent').textContent=''
  $('orderContact').inert=true
  submitting=true
@@ -210,6 +225,7 @@ $('place').onclick=async()=>{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),signal:AbortSignal.timeout(12000)})
   if(id!==actionId)return
   if(r.status===409){submitting=false;edit();await sync();$('error').textContent=tr('दाम या स्टॉक बदल गया है। फिर से जाँचें।');return}
+  if(r.status===503&&pending.paymentMethod==='upi'){$('sent').textContent=tr('ऑनलाइन भुगतान अभी उपलब्ध नहीं है।');return}
   if(r.status===429){$('sent').textContent=tr('एक मिनट बाद फिर कोशिश करें।');return}
   if(!r.ok)throw Error()
   const saved=await r.json()
@@ -222,7 +238,7 @@ $('place').onclick=async()=>{
   sheet.close()
   location.assign('/orders?ref='+saved.ref+'#placed')
  }catch{if(id===actionId)$('sent').textContent=tr('सेव नहीं हो पाया। इंटरनेट और कुकी की सेटिंग जाँचें और फिर कोशिश करें।')}
- finally{$('orderContact').inert=false;submitting=false;$('close').disabled=false;b.textContent=tr('ऑर्डर सेव करें');b.disabled=false;$('back').disabled=false}
+ finally{$('orderContact').inert=false;submitting=false;$('close').disabled=false;$('paymentChoice').disabled=false;paymentLabel();b.disabled=false;$('back').disabled=false}
 }
 sheet.oncancel=e=>{if(submitting)e.preventDefault()}
 

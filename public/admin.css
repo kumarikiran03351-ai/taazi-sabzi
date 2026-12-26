@@ -114,3 +114,12 @@
  @keyframes receiptPop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
  @keyframes receiptTick{from{stroke-dashoffset:56}to{stroke-dashoffset:0}}
 }
+
+.paymentLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;color:#13543c;font-size:14px;font-weight:650}
+.paymentLine button{padding:8px 11px;min-height:42px;border-color:#8ac3a6;color:#075238}
+#trackingBody #upiPanel{background:#eff6ff;border-color:#cddff4}
+#upiPanel p{margin:8px 0 14px;font-size:15px}
+#payNow{display:block;background:#224c95;color:white;padding:14px 10px;border-radius:14px;text-align:center}
+#payee{overflow-wrap:anywhere;user-select:all;font-size:14px}
+#copyVpa{background:none;border:0;font-size:14px;color:#214784;padding:6px;flex:none}
+#upiNotice{line-height:1.45}

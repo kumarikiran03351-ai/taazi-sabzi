@@ -173,6 +173,14 @@ async function shop(req,url,env,user,ctx){
   r.headers.append('Set-Cookie',setCookie('__Host-google','',0))
   return r
  }
+ if(path==='/api/status'&&input.op==='paid'){
+  if(!admin)return fail(403)
+  if(!/^[A-F0-9]{12}$/.test(input.ref)||!Number.isSafeInteger(input.total))return fail(422)
+  const paid=await env.DB.prepare(`UPDATE shop_orders SET detail=json_set(detail,'$.payment.status','paid','$.payment.confirmedAt',?)
+   WHERE ref=? AND state<>3 AND json_extract(detail,'$.total')=?
+   AND json_extract(detail,'$.payment.method')='upi' AND json_extract(detail,'$.payment.status')='pending'`).bind(Date.now(),input.ref,input.total).run()
+  return paid.meta.changes?json({ok:true}):fail(409)
+ }
  if(path==='/api/status'){
   if(!admin)return fail(403)
   if(!Number.isInteger(input.previous)||!({0:[1,3],1:[4,3],4:[5,3],5:[2,3]}[input.previous]?.includes(input.state))||typeof input.ref!=='string')return fail(422)
@@ -202,7 +210,11 @@ async function shop(req,url,env,user,ctx){
  const current=await catalog(env)
  if(revision!==current.revision||current.items.some((p,i)=>q[i]&&!p.stock))return fail(409)
  const rows=current.items.flatMap(({name,unit,rate},i)=>q[i]?[{name,unit,qty:q[i],amount:rate*q[i]}]:[])
- const detail={rows,customer,...priceOrder(rows)}
+ const method=input.paymentMethod===undefined?'cod':input.paymentMethod
+ if(method!=='cod'&&method!=='upi')return fail(422)
+ if(method==='upi'&&!shopVpa(env))return fail(503)
+ const payment=method==='upi'?{method,status:'pending',vpa:shopVpa(env)}:{method}
+ const detail={rows,customer,payment,...priceOrder(rows)}
  if(input.expectedTotal!==undefined&&input.expectedTotal!==detail.total)return fail(409)
  const ref=crypto.randomUUID().slice(0,13).replace('-','').toUpperCase()
  const now=Date.now()

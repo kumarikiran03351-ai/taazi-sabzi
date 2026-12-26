@@ -199,3 +199,33 @@ html[lang=en] .promos .hero strong{font-size:clamp(18px,5.45vw,30px)}
 #returnOrder svg{width:25px;height:25px;color:#ffe078}
 #returnOrder:after{content:'';position:absolute;top:1px;right:1px;width:11px;height:11px;background:#63d989;border:2px solid white;border-radius:50%}
 #cart:not([hidden])+#returnOrder{bottom:calc(94px + env(safe-area-inset-bottom))}
+
+#sheet:has(#review:not([hidden])){background:#f4f8f5;max-height:94dvh}
+#sheet:has(#review:not([hidden])) .top{background:#f4f8f5;border:0}
+#sheet:has(#review:not([hidden])) .top h2{font-size:21px}
+#review .checkCard{padding:14px 16px;background:white;border-radius:18px;border:1px solid #e0eae3;margin:0 0 13px;min-width:0;box-shadow:0 3px 9px #193c2305}
+#review h3,#paymentChoice legend{font-weight:750;color:#143526;font-size:17px;margin:0}
+.billHead,.billItem{display:flex;align-items:center;gap:12px}
+.billHead{justify-content:space-between;margin-top:-7px}
+#review #back{font-size:14px;padding:0 4px}
+.billItem{padding:9px 0;border-bottom:1px solid #edf1ed;font-size:16px}
+.billItem span{font-weight:650;flex:1}
+.billItem small{display:block;font-size:13px;color:#607166;font-weight:450;margin:2px 0 0}
+#review .mini{color:#506356;padding:7px 0}
+#review .mini:has(#reviewSubtotal){padding-top:12px}
+#review .total{margin-top:5px;color:#085234;padding:10px 12px!important}
+.buyerFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.buyerFields>div{min-width:0}
+#orderContact .buyerFields input{padding:10px;font-size:16px}
+#review #orderContact small,#payHelp{display:block;margin-top:10px;font-size:13px;line-height:1.5;color:#586b60}
+#paymentChoice legend{float:left;width:100%;margin-bottom:9px}
+#paymentChoice label{clear:both;padding:10px 12px;gap:10px;min-height:51px;font-weight:650;background:white}
+#paymentChoice label:has(:checked){background:#ecf8ef;color:#065634;border-color:#219061}
+#paymentChoice label:has(:disabled){opacity:.6}
+#paymentChoice input{margin:0 0 0 auto;flex:none}
+#paymentChoice svg{flex:none}
+#review .addressReminder{font-size:14px;margin:0 0 6px;color:#3f5546;text-align:center}
+#sheet #review .fixedAction{background:#f4f8f5;bottom:0;padding:8px 0}
+#review #sent:not(:empty){color:#94351e;border-color:#ba4b31;margin-bottom:8px}
+#review #place{font-size:16px}
+@media(max-width:370px){.buyerFields{grid-template-columns:1fr}#review .checkCard{padding:12px}}

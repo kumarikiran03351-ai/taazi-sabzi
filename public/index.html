@@ -99,27 +99,32 @@
 <div class="offerProgress" role="status"><span id="offerHint"></span><progress id="offerMeter" max="200" value="0"></progress></div>
 <div class="flex total"><b>कुल भुगतान</b><strong id="cartTotal"></strong></div>
 
-<p>सामान मिलने पर नकद या UPI से भुगतान करें।</p>
+<p>अगले चरण में भुगतान का तरीका चुनें।</p>
 <div id="error" role="alert"></div>
 <div class="fixedAction"><button class="bar" id="check">ऑर्डर जाँचें</button></div>
 </div>
 <div id="review" hidden>
-<button id="back">टोकरी बदलें</button>
-<section id="summary"></section>
-<div class="flex mini"><span>सब्ज़ियों का कुल</span><b id="reviewSubtotal"></b></div>
-<div class="flex mini"><span>डिलीवरी</span><b id="fee"></b></div>
-<div class="flex total"><b>कुल भुगतान</b><strong id="total"></strong></div>
-<p id="note" class="giftBanner" hidden>2 समोसे मुफ़्त</p>
-<section id="orderContact">
- <h3>डिलीवरी के लिए संपर्क</h3>
- <label for="buyerName">आपका नाम</label><input required id="buyerName" maxlength="60" autocomplete="name" placeholder="अपना नाम लिखें">
- <label for="buyerPhone">फ़ोन नंबर</label><input required id="buyerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 अंकों का मोबाइल नंबर">
- <small>यह नंबर अगले ऑर्डर में अपने आप भरा रहेगा। आप इसे बदल सकते हैं।</small>
-</section>
-<div class="notice"><b id="step">सामान मिलने पर भुगतान</b><p id="how">नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।</p></div>
-<div id="sent" role="status"></div>
-<div class="fixedAction"><button class="bar" id="place">ऑर्डर सेव करें</button></div>
-<div class="support"><a href="tel:+918808461046">दुकान पर कॉल करें</a></div>
+ <section class="checkCard">
+  <div class="billHead"><h3>आपकी सब्ज़ियाँ</h3><button id="back">बदलें</button></div>
+  <section id="summary"></section>
+  <p id="note" class="giftBanner" hidden>2 समोसे मुफ़्त</p>
+  <div class="flex mini"><span>सब्ज़ियों का कुल</span><b id="reviewSubtotal"></b></div>
+  <div class="flex mini"><span>डिलीवरी</span><b id="fee"></b></div>
+  <div class="flex total"><b>कुल भुगतान</b><strong id="total"></strong></div>
+ </section>
+ <section id="orderContact" class="checkCard">
+  <h3>डिलीवरी के लिए संपर्क</h3>
+  <div class="buyerFields"><div><label for="buyerName">आपका नाम</label><input required id="buyerName" maxlength="60" autocomplete="name" placeholder="अपना नाम लिखें"></div>
+  <div><label for="buyerPhone">फ़ोन नंबर</label><input required id="buyerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 अंकों का मोबाइल नंबर"></div></div>
+  <small>यह नंबर अगले ऑर्डर में अपने आप भरा रहेगा। आप इसे बदल सकते हैं।</small>
+ </section>
+ <fieldset id="paymentChoice" class="checkCard"><legend>भुगतान कैसे करेंगे?</legend>
+  <label><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M5 12h1m12 0h1"/></svg><span>डिलीवरी पर नकद</span><input type="radio" name="payment" id="cash" value="cod" checked></label>
+  <label><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2M9 10l2 2 4-4"/></svg><span>ऑनलाइन UPI</span><input type="radio" name="payment" id="online" value="upi" disabled></label>
+  <small id="payHelp" role="status"></small>
+ </fieldset>
+ <p class="addressReminder">ऑर्डर के बाद WhatsApp पर अपना पता भेजें।</p>
+ <div class="fixedAction"><div id="sent" role="status"></div><button class="bar" id="place">ऑर्डर करें</button></div>
 </div></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
  <div class="settingHead"><button id="upLevel" hidden aria-label="वापस जाएँ">←</button><h2 id="settingsTitle" tabindex="-1">सेटिंग्स</h2><button id="dismiss" aria-label="बंद करें">×</button></div>
@@ -137,7 +142,7 @@
  </section>
  <section id="languageView" hidden><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="en" lang="en">English</button></section>
  <section id="helpView" hidden><details><summary>डिलीवरी का कितना खर्च है?</summary>₹79 से कम की सब्ज़ियों पर ₹15 डिलीवरी फ़ीस लगेगी। ₹79 या उससे ज़्यादा पर हर जगह डिलीवरी मुफ़्त है। ₹200 या उससे ज़्यादा की सब्ज़ियों पर 2 समोसे मुफ़्त मिलेंगे।</details>
-<details><summary>पैसे कैसे दें?</summary><span class="pay">सामान मिलने पर नकद या UPI से भुगतान करें।</span> इस वेबसाइट पर पैसे नहीं लिए जाते। किसी को भी OTP या UPI PIN न बताएँ।</details>
+<details><summary>पैसे कैसे दें?</summary><span class="pay">डिलीवरी पर नकद दें या चेकआउट में उपलब्ध होने पर ऑनलाइन UPI चुनें।</span> UPI भुगतान की पुष्टि दुकान करेगी। किसी को भी OTP या UPI PIN न बताएँ।</details>
 <details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary>प्रोफ़ाइल मेन्यू में “मेरे ऑर्डर” खोलकर अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
 <details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास नाम, फ़ोन नंबर, सामान, दाम, तारीख और डिलीवरी फ़ीस का रिकॉर्ड रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
 </section>
