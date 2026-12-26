@@ -49,16 +49,16 @@ async function quote(req,url,env,admin=false){
  const rows=current.items.flatMap(({name,unit,rate},i)=>quantities[i]?[{name,unit,rate,qty:quantities[i],amount:rate*quantities[i]}]:[])
  return json({rows,total:rows.reduce((s,r)=>s+r.amount,0),ref:crypto.randomUUID().slice(0,8).toUpperCase()})
 }
-export default {async fetch(req,env={}){
+export default {async fetch(req,env={},ctx){
  const url=new URL(req.url)
  const admin=url.pathname==='/api/admin'
  const isPanel=['/admin','/admin/','/admin.html'].includes(url.pathname)
  let user=null,manager=false
- if(admin||isPanel||['/api/team','/api/me','/api/history','/api/signout','/api/google','/api/orders','/api/status'].includes(url.pathname)){
+ if(admin||isPanel||['/api/team','/api/me','/api/history','/api/signout','/api/google','/api/orders','/api/status','/api/alerts'].includes(url.pathname)){
   try{
    user=await account(req,env)
    if(admin||isPanel)manager=await isManager(req,env,user)
-   if(!admin&&!isPanel)return await shop(req,url,env,user)
+   if(!admin&&!isPanel)return await shop(req,url,env,user,ctx)
   }catch{return fail(503)}
  }
  if(admin&&!manager)return fail(403)

@@ -118,6 +118,8 @@ function review({rows,total,ref},near){
  if(!saved)pending={q:[...q],revision,near,key:crypto.randomUUID()}
  $('place').hidden=saved
  order.hidden=!saved
+ document.getElementById("track").hidden=!saved
+ watchOrder(saved?ref:"")
  $('copy').hidden=!saved
  $('ref').hidden=!saved
  $('sent').textContent=''
@@ -222,3 +224,37 @@ setInterval(sync,20000)
 document.addEventListener('visibilitychange',sync)
 window.addEventListener('online',sync)
 $('retry').onclick=sync
+
+let watching='',pollStatus
+function watchOrder(ref){
+ clearTimeout(pollStatus)
+ watching=ref
+ $('progress').hidden=!ref
+ $('progress').textContent=ref?'दुकान की पुष्टि बाकी है':''
+ if(!ref)return
+ async function refreshOrder(){
+  if(watching!==ref)return
+  if(!document.hidden){
+   try{
+    const r=await fetch('/api/history',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+    if(!r.ok)throw Error()
+    const item=(await r.json()).find(o=>o.ref===ref)
+    if(watching!==ref)return
+    if(!item)throw Error()
+    const labels=['दुकान की पुष्टि बाकी है','ऑर्डर पक्का है','डिलीवरी हो गई','ऑर्डर रद्द हुआ','पैक हो गया','डिलीवरी के लिए निकल गया']
+    $('progress').textContent=labels[item.state]
+    if(item.state!==0){
+     $('step').textContent='ऑर्डर #'+ref
+     $('how').textContent='पुराने ऑर्डर और जानकारी के लिए मेरे ऑर्डर खोलें।'
+     order.hidden=true
+     $('copy').hidden=true
+     $('sent').textContent=''
+    }
+    if([2,3].includes(item.state))return
+   }catch{if(watching===ref)$('progress').textContent='स्थिति नहीं मिली। फिर कोशिश जारी है।'}
+  }
+  if(watching===ref)pollStatus=setTimeout(refreshOrder,5000)
+ }
+ pollStatus=setTimeout(refreshOrder,5000)
+}
+sheet.addEventListener('close',()=>watchOrder(''))

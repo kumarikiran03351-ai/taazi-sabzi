@@ -47,3 +47,5 @@ footer details[open] summary:after{content:"−"}
 .contacts small{display:block;font-size:14px;color:inherit;font-weight:500}
 .numbers{font-size:14px;gap:2px;color:#e0f1e7}
 @media(max-width:350px){.contacts svg{display:none}.contacts a{min-height:57px}.numbers{gap:7px}}
+#track:not([hidden]){display:block;text-align:center;padding:12px;background:#e2f7e9;color:#075233;border-radius:14px;font-weight:700}
+#progress{font-size:18px;font-weight:750;color:#085838;text-align:center;margin:10px auto}

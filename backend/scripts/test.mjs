@@ -83,3 +83,42 @@ for(const file of ['/','/app.js','/orders.js','/orders']){
  if(file!='/orders')assert.match(text,/wa\.me\/919236537415/)
 }
 console.log('Live copy and WhatsApp links passed')
+delete env.GOOGLE_CLIENT_ID
+const advance=(previous,state)=>post('/api/status',auth,{ref:first.ref,previous,state})
+assert.equal((await advance(1,2)).status,422)
+for(const [before,after] of [[1,4],[4,5],[5,2]]){
+ assert.equal((await advance(before,after)).status,200)
+ assert.equal((await advance(before,after)).status,409)
+ assert.equal((await (await get('/api/history',guest)).json())[0].state,after)
+}
+assert.equal((await advance(2,3)).status,422)
+assert.deepEqual(await (await get('/api/history?all&active',auth)).json(),[])
+assert.equal((await get('/alerts.js')).status,200)
+const alerts=(op,h=auth,endpoint='https://fcm.googleapis.com/fcm/send/mock')=>post('/api/alerts',h,{op,endpoint})
+assert.equal((await alerts('key',guest)).status,403)
+assert.equal((await alerts('on',auth,'https://example.test')).status,422)
+const pub=await (await alerts('key')).json()
+assert.equal(pub.key.length,87)
+const original=globalThis.fetch
+let count=0
+globalThis.fetch=async(u,opt)=>{
+ assert.equal(opt.body.byteLength,0)
+ assert.ok(opt.headers.Authorization.endsWith('k='+pub.key))
+ count++
+ return new Response('',{status:201})
+}
+assert.equal((await alerts('on')).status,200)
+assert.equal((await (await alerts('check')).json()).enabled,true)
+const tasks=[]
+const order2={...input,key:crypto.randomUUID()}
+const place=()=>worker.fetch(new Request(origin+'/api/orders',{method:'POST',headers:{origin,'content-type':'application/json',...guest},body:JSON.stringify(order2)}),env,{waitUntil:p=>tasks.push(p)})
+const saved=await (await place()).json()
+await place()
+await Promise.all(tasks)
+assert.equal(count,2)
+assert.equal((await (await get('/api/history?all&active',auth)).json())[0].ref,saved.ref)
+assert.equal((await post('/api/status',auth,{ref:saved.ref,previous:0,state:3})).status,200)
+assert.equal((await alerts('off')).status,200)
+assert.equal((await (await alerts('check')).json()).enabled,false)
+globalThis.fetch=original
+console.log('Order progression, stale updates, cancellation, alert permissions, mock push and deduplication passed')

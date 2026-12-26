@@ -72,7 +72,7 @@ async function body(req,max){
  }
  try{return JSON.parse(raw)}catch{return null}
 }
-async function shop(req,url,env,user){
+async function shop(req,url,env,user,ctx){
  const path=url.pathname,admin=await isManager(req,env,user),lead=isLead(req,env,user)
  if(path==='/api/team'&&!lead)return fail(403)
  if(path==='/api/team'&&req.method==='GET')return team(env)
@@ -91,14 +91,16 @@ async function shop(req,url,env,user){
   if(all&&!admin)return fail(403)
   if(!all&&!buyer)return json([])
   const cursor=Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER
-  const sql='SELECT id,ref,created,detail,state FROM shop_orders WHERE '+(all?'':'buyer=? AND ')+'id<? ORDER BY id DESC LIMIT 25'
+  const active=url.searchParams.has('active')
+  const sql='SELECT id,ref,created,detail,state FROM shop_orders WHERE '+(active?'state NOT IN (2,3) AND ':'')+(all?'':'buyer=? AND ')+'id<? ORDER BY id DESC LIMIT 25'
   const r=await env.DB.prepare(sql).bind(...(all?[cursor]:[buyer,cursor])).all()
   return json(r.results.map(row=>({...row,detail:JSON.parse(row.detail)})))
  }
  if(req.method!=='POST')return fail(405)
  if(req.headers.get('Origin')!==url.origin||req.headers.get('content-type')!=='application/json'||!['same-origin',null].includes(req.headers.get('Sec-Fetch-Site')))return fail(403)
- const input=await body(req,path==='/api/google'?8192:1024)
+ const input=await body(req,path==='/api/google'?8192:path==='/api/alerts'?2048:1024)
  if(!input)return fail(400)
+ if(path==='/api/alerts')return admin?subscribe(env,actor(req,env,user),input,url.origin):fail(403)
  if(path==='/api/team')return team(env,input)
  if(path==='/api/signout'){
   await env.DB.prepare('DELETE FROM shop_sessions WHERE digest=? OR expires<=?').bind(await digest(cookie(req,'__Host-shop')),Date.now()).run()
@@ -119,7 +121,7 @@ async function shop(req,url,env,user){
  }
  if(path==='/api/status'){
   if(!admin)return fail(403)
-  if(![0,1,2,3].includes(input.state)||typeof input.ref!=='string')return fail(422)
+  if(!Number.isInteger(input.previous)||!({0:[1,3],1:[4,3],4:[5,3],5:[2,3]}[input.previous]?.includes(input.state))||typeof input.ref!=='string')return fail(422)
   const result=await env.DB.prepare('UPDATE shop_orders SET state=? WHERE ref=? AND state=?').bind(input.state,input.ref,input.previous).run()
   return result.meta.changes?json({ok:true}):fail(409)
  }
@@ -136,7 +138,7 @@ async function shop(req,url,env,user){
  const ref=crypto.randomUUID().slice(0,13).replace('-','').toUpperCase()
  const now=Date.now()
  const result=await env.DB.prepare('INSERT OR IGNORE INTO shop_orders (ref,buyer,request_key,created,detail) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM shop_orders WHERE buyer=? AND created>?)<10 AND COALESCE((SELECT revision FROM inventory WHERE id=1),0)=?').bind(ref,buyer,key,now,JSON.stringify(detail),buyer,now-60000,revision).run()
- if(result.meta.changes)return json({ref,...detail})
+ if(result.meta.changes){const task=broadcast(env,url.origin).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(task);else await task;return json({ref,...detail})}
  const saved=await existing()
  return saved?json({ref:saved.ref,...JSON.parse(saved.detail)}):fail(429)
 }

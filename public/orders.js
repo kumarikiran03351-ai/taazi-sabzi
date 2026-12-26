@@ -1,67 +1,168 @@
 const by=id=>document.getElementById(id),params=new URLSearchParams(location.search)
-const all=params.has('all'),manage=params.has('manage'),states=['दुकान की पुष्टि बाकी है','ऑर्डर पक्का है','डिलीवरी हो गई','रद्द हुआ']
-let cursor='',me
+const all=params.has('all'),manage=params.has('manage'),states=['दुकान की पुष्टि बाकी है','ऑर्डर पक्का है','डिलीवरी हो गई','रद्द हुआ','पैक हो गया','डिलीवरी के लिए निकल गया']
+let me
 const say=s=>by('notice').textContent=s
 const post=(path,data)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
 function element(parent,type,text){
  const node=document.createElement(type);node.textContent=text;parent.append(node);return node
 }
-async function show(){
- const next=by('next')
- next.disabled=true
- try{
- const r=await fetch('/api/history?'+(all?'all=1&':'')+'before='+cursor)
- if(!r.ok)throw Error()
- const orders=await r.json()
- if(!cursor&&!orders.length){
- say(all?'अभी कोई ऑर्डर नहीं आया है।':'आपकी पहली खरीदारी के बाद यहाँ सामान और दाम दिखेंगे।')
- if(!all){const link=element(by('history'),'a','सब्ज़ियाँ चुनें');link.href='/';link.className='primary'}
+const steps=[0,1,4,5,2],action={0:'ऑर्डर पक्का करें',1:'पैक हो गया',4:'डिलीवरी के लिए भेजें',5:'डिलीवरी हो गई'}
+let active=all,pages=1,saving=false,last=null,latest=null,timer
+function render({ref,created,detail,state}){
+ const card=element(by('history'),'section','')
+ const head=element(card,'div','');head.className='pair'
+ element(head,'h2','#'+ref)
+ element(head,'strong','₹'+detail.total)
+ element(card,'small',new Date(created).toLocaleString('hi-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}))
+ const track=element(card,'div','');track.className='track'
+ if(state!==3)for(const s of steps)element(track,'i','').className=steps.indexOf(s)<=steps.indexOf(state)?'done':''
+ const badge=element(card,'b',states[state]);badge.className='stage'+state
+ const lines=[]
+ for(const p of detail.rows){
+  const line=element(card,'div','');line.className='pair product'
+  element(line,'span',p.name+' · '+p.unit+' × '+p.qty)
+  element(line,'span','₹'+p.amount)
+  lines.push(p.name+' · '+p.unit+' × '+p.qty+' = ₹'+p.amount)
  }
- for(const {id,ref,created,detail,state} of orders){
-  cursor=id
-  const card=element(by('history'),'section','')
-  element(card,'h2','ऑर्डर #'+ref)
-  element(card,'p',new Date(created).toLocaleString('hi-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}))
-  const badge=element(card,'b',states[state])
-  const lines=detail.rows.map(p=>p.name+' · '+p.unit+' × '+p.qty+' = ₹'+p.amount)
-  lines.forEach(line=>element(card,'p',line))
-  const fee=detail.near?'1 किमी तक फ्री डिलीवरी':'डिलीवरी का खर्च अलग से पूछें'
-  element(card,'strong','सब्ज़ियों का कुल ₹'+detail.total)
-  element(card,'p',fee)
-  if(all&&state===0)element(card,'p','WhatsApp पर ऑर्डर नंबर और पता मिलाकर ही पक्का करें।')
-  if(all){
-   let previous=state
-   const select=element(card,'select','')
-   select.setAttribute('aria-label','ऑर्डर '+ref+' की स्थिति')
-   states.forEach((s,i)=>select.add(new Option(s,i)))
-   select.value=state
-   select.onchange=async()=>{
-    select.disabled=true
-    const value=Number(select.value)
-    try{
-     const res=await post('/api/status',{ref,state:value,previous})
-     if(!res.ok)throw Error()
-     previous=value;badge.textContent=states[value]
-    }catch{select.value=previous;alert('बदलाव सेव नहीं हुआ। पेज फिर खोलें।')}
-    finally{select.disabled=false}
+ const fee=detail.near?'1 किमी तक फ्री डिलीवरी':'डिलीवरी का खर्च अलग से पूछें'
+ element(card,'p',fee)
+ if(all&&state===0)element(card,'p','WhatsApp पर ऑर्डर नंबर और पता मिलाकर ही पक्का करें।')
+ if(all&&action[state]){
+  const row=element(card,'div','');row.className='controls'
+  const go=element(row,'button',action[state]);go.className='go'
+  const stop=element(row,'button','रद्द करें')
+  go.onclick=()=>change(ref,state,steps[steps.indexOf(state)+1],card)
+  stop.onclick=()=>change(ref,state,3,card)
+ }else if(!all&&state===0){
+  element(card,'p','अगर आपने पता नहीं भेजा है तो WhatsApp पर नाम और पता भेजें।')
+  const link=element(card,'a','WhatsApp पर भेजें')
+  link.href='https://wa.me/919236537415?text='+encodeURIComponent(['नमस्ते, मेरा ऑर्डर #'+ref,...lines,'कुल ₹'+detail.total,fee,'कृपया समय और कुल रकम बताएँ।\nनाम और पता – '].join('\n'))
+  link.target='_blank';link.rel='noopener noreferrer'
+ }
+}
+let generation=0
+async function change(ref,previous,state,card){
+ if(saving)return
+ if(!confirm('#'+ref+' · '+(state===3?'ऑर्डर रद्द करें':action[previous])+'?'))return
+ saving=true;generation++
+ const message=element(card,'p','सेव हो रहा है…')
+ let result
+ try{
+  const r=await post('/api/status',{ref,previous,state})
+  result=r.ok?'#'+ref+' · '+states[state]:r.status===409?'स्थिति पहले ही बदल चुकी है।':'बदलाव नहीं हुआ। फिर कोशिश करें।'
+ }catch{result='नेटवर्क में समस्या है। स्थिति फिर जाँचें।'}
+ saving=false;last=null
+ await show();message.textContent=result;say(result)
+}
+async function show(){
+ clearTimeout(timer)
+ if(saving)return
+ const run=++generation
+ by('refresh').disabled=by('next').disabled=true
+ try{
+  const orders=[]
+  let more=false
+  for(let i=0;i<pages;i++){
+   const r=await fetch('/api/history?'+(all?'all=1&':'')+(active?'active=1&':'')+'before='+(orders.at(-1)?.id||''),{cache:'no-store',signal:AbortSignal.timeout(10000)})
+   if(run!==generation)return
+   if(r.status===403){by('history').replaceChildren();last=null;by('desk').hidden=true;by('stamp').textContent='लॉग इन करें';say('अनुमति नहीं मिली। दुकान के खाते से फिर लॉग इन करें।');return}
+   if(!r.ok)throw Error()
+   const batch=await r.json()
+   if(run!==generation)return
+   orders.push(...batch);more=batch.length===25
+   if(!more)break
+  }
+  const signature=JSON.stringify(orders.map(o=>[o.id,o.state]))
+  if(signature!==last){
+   const incoming=all&&latest!==null&&orders[0]?.id>latest
+   latest=Math.max(latest,orders[0]?.id||0)
+   const list=by('history')
+   list.replaceChildren()
+   orders.forEach(render)
+   if(!orders.length){
+    element(list,'h2',active?'फिलहाल कोई चालू ऑर्डर नहीं है।':'अभी कोई ऑर्डर नहीं है।')
+    if(!all)element(list,'a','सब्ज़ियाँ चुनें').href='/'
    }
-  }else if(state===0){
-   element(card,'p','अगर अभी तक मैसेज नहीं भेजा है, तो नाम और पता जोड़कर भेजें।')
-   const link=element(card,'a','WhatsApp पर भेजें')
-   link.href='https://wa.me/919236537415?text='+encodeURIComponent(['नमस्ते, मेरा ऑर्डर #'+ref,...lines,'कुल ₹'+detail.total,fee,'कृपया समय और कुल रकम बताएँ।\nनाम और पता – '].join('\n'))
-   link.target='_blank';link.rel='noopener noreferrer'
+   say(incoming?'नया ऑर्डर आया है · #'+orders[0].ref:!all&&last!==null?'ऑर्डर अपडेट हुआ है।':'')
+   if(incoming)navigator.vibrate?.([180,100,180])
+   last=signature
+  }
+  by('next').hidden=!more
+  by('stamp').textContent='● लाइव · '+new Date().toLocaleTimeString('hi-IN')
+ }catch{if(run===generation)by('stamp').textContent='कनेक्शन टूटा · फिर कोशिश जारी है'}
+ finally{
+  if(run===generation){
+   by('refresh').disabled=by('next').disabled=false
+   if(!document.hidden&&by('stamp').textContent!=='लॉग इन करें')timer=setTimeout(show,5000)
   }
  }
- next.hidden=orders.length<25
- }catch{say('ऑर्डर नहीं दिख पाए। पेज फिर खोलें।')}
- finally{next.disabled=false}
+}
+async function alertApi(data){
+ const r=await post('/api/alerts',data)
+ if(!r.ok)throw Error()
+ return r.json()
+}
+async function setupBell(){
+ const button=by('bell'),hint=s=>by('hint').textContent=s
+ if(!('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window)){
+  button.hidden=true;hint('इस ब्राउज़र में फ़ोन की सूचना उपलब्ध नहीं है। लाइव सूची खुली रखें।');return
+ }
+ try{
+  await navigator.serviceWorker.register('/alerts.js',{scope:'/'})
+  const reg=await navigator.serviceWorker.ready
+  let sub=await reg.pushManager.getSubscription()
+  let on=sub&&(await alertApi({op:'check',endpoint:sub.endpoint})).enabled
+  function paint(){
+   button.disabled=false
+   button.textContent=on?'सूचना बंद करें':'फ़ोन पर सूचना चालू करें'
+   hint(on?'इस फ़ोन पर नए ऑर्डर की सूचना चालू है।':'चालू करने पर पहले एक जाँच सूचना आएगी।')
+  }
+  paint()
+  button.onclick=async()=>{
+   button.disabled=true
+   try{
+    if(on){
+     await alertApi({op:'off',endpoint:sub.endpoint})
+     on=false;await sub.unsubscribe();sub=null
+    }else{
+     if(await Notification.requestPermission()!=='granted'){hint('ब्राउज़र की सेटिंग में सूचनाओं की अनुमति दें।');return}
+     hint('फ़ोन को जोड़ रहे हैं…')
+     const {key}=await alertApi({op:'key'})
+     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})
+     await alertApi({op:'on',endpoint:sub.endpoint});on=true
+    }
+    paint()
+   }catch{hint('सूचना की सेटिंग सेव नहीं हुई। फिर कोशिश करें। लाइव सूची खुली रखें।')}
+   finally{button.disabled=false}
+  }
+ }catch{button.hidden=true;hint('फ़ोन की सूचना नहीं जुड़ी। पेज फिर खोलें।')}
+}
+function start(){
+ by('live').hidden=false
+ if(all){
+  by('desk').hidden=false
+  setupBell()
+  for(const id of ['active','everything'])by(id).onclick=()=>{
+   if(saving)return
+   active=id==='active';pages=1;last=null;by('history').replaceChildren()
+   by('active').setAttribute('aria-pressed',active)
+   by('everything').setAttribute('aria-pressed',!active)
+   show()
+  }
+  by('active').setAttribute('aria-pressed','true')
+ }
+ by('refresh').onclick=show
+ by('next').onclick=()=>{pages++;show()}
+ document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):show())
+ window.addEventListener('online',show)
+ show()
 }
 async function init(){
  const res=await fetch('/api/me')
  if(!res.ok)throw Error()
  me=await res.json()
  by('panel').hidden=!me.admin
- by('title').textContent=all?'सभी ऑर्डर':manage?'दुकान संभालें':'मेरे ऑर्डर'
+ by('title').textContent=all?'लाइव ऑर्डर':manage?'दुकान संभालें':'मेरे ऑर्डर'
  by('who').textContent=me.signed?me.email:all&&me.admin?'दुकान के ऑर्डर':manage||all?'दुकान के मालिक का खाता चुनें।':'यहाँ इसी ब्राउज़र से किए गए ऑर्डर दिखते हैं।'
  say('')
  if(me.signed){
@@ -84,9 +185,9 @@ async function init(){
   }
   document.head.append(script)
  }
- if((manage||all)&&!me.admin){if(me.signed)say('इस खाते को दुकान संभालने की अनुमति नहीं है।');return}
- if(!manage)await show()
+ if((manage||all)&&!me.admin){say('दुकान के खाते से लॉग इन करें।');const a=element(by('history'),'a','दुकान में लॉग इन करें');a.href='/admin';return}
+ if(!manage)start()
 }
-by('next').onclick=show
+
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 init().catch(()=>say('पेज नहीं खुला। इंटरनेट जाँचें और फिर कोशिश करें।'))

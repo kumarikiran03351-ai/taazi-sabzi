@@ -2,3 +2,27 @@
 #history section{padding:16px;margin:16px 0;border-radius:17px;border:1px solid #d9e6db;background:#fff;box-shadow:0 4px 14px #09342109}#history h2{font-size:17px;margin:0}#history p{margin:8px 0;font-size:15px}#history strong{display:block;color:#085435;margin:12px 0}#history a{display:inline-block;padding:10px 0}#history select{width:100%}#history b{display:inline-block;background:#e4f7ea;padding:5px 10px;border-radius:10px;margin-bottom:8px;font-size:14px}#notice{color:#7e491f;margin-top:12px}#who{overflow-wrap:anywhere}#exit{margin-bottom:12px}
 #team{border:1px solid #cfe6d7;border-radius:16px;padding:14px;background:#f2fbf5;margin-bottom:18px}#team summary{font-weight:bold;color:#075739;cursor:pointer}#team p{font-size:14px;margin:12px 0}#team .actions{align-items:center;margin-top:7px}#team button{flex:none}#addMember{background:#08653d;color:white}#members div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #d1e5d8;padding:9px 0;gap:10px;font-size:14px}#members span{overflow-wrap:anywhere}#members button{color:#a23529}#teamStatus{padding:10px 0;font-size:14px}
 .orders{min-height:100dvh;padding-bottom:32px}.orders #history section{border-radius:18px;padding:18px}.orders #history b{margin-top:5px}.orders #history a{padding:13px 17px;border-radius:12px;background:#087346;color:white;display:block;text-align:center;margin:12px 0}.orders #notice{color:#385743}.orders #history h2{font-size:18px}.orders .helpdesk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px;background:#edf8f0;border-radius:16px;gap:12px;margin-top:28px}.orders .helpdesk a{font-size:15px}.orders #who{font-size:15px}.orders header{border-bottom:1px solid #dfebe4;margin-bottom:20px}
+.orders{background:#f7faf7}
+.orders header{gap:14px;align-items:center}
+.orders small{display:block;color:#52685b;font-size:14px;line-height:1.55}
+.sync,.tabs,.pair,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sync{font-size:14px;color:#086841;background:#e6f5e9;border-radius:15px;padding:6px 8px 6px 13px}
+.sync button{min-height:40px;padding:6px 10px}
+#bell{margin:12px 0 5px;width:100%;background:#104e36;color:white}
+.tabs{margin-top:16px;background:#e1ebe4;border-radius:15px;padding:4px}
+.tabs button{flex:1;border:none;background:transparent;padding:8px 4px}
+.tabs [aria-pressed=true]{background:white;color:#08653d;box-shadow:0 2px 6px #174e3120}
+#history .pair strong{font-size:22px;margin:0}
+#history .pair h2{font-size:16px;overflow-wrap:anywhere}
+#history .product{padding:10px 0;border-bottom:1px solid #edf1ee}
+.product span:last-child{font-weight:650}
+.track{display:flex;gap:4px;margin:16px 0 6px}
+.track i{height:5px;flex:1;border-radius:4px;background:#e4ebe6}
+.track .done{background:#138759}
+#history .stage0{background:#fff1ce;color:#804512}
+#history .stage3,.controls button:last-child{background:#fff2ee;color:#96361e}
+.controls{margin-top:14px;flex-wrap:wrap}
+.controls .go{flex:1;background:#076943;color:white}
+.orders #notice:not(:empty){position:sticky;top:5px;background:#fff4cc;color:#604613;padding:12px;border-radius:12px;z-index:1}
+#history>h2{padding:32px 0;text-align:center}
+.orders [hidden]{display:none}
