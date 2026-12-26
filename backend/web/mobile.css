@@ -165,3 +165,21 @@ html[lang=en] #welcome .orchard h1{font-size:clamp(25px,8.4vw,39px)}
 #review .mini:has(#reviewSubtotal){padding-bottom:0}
 .hero>div,.hero strong{max-width:60%}
 html[lang=en] .hero strong{font-size:clamp(19px,5.8vw,30px)}
+
+.promos{position:relative;border-radius:20px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.promoTrack{display:grid;grid-template-columns:100% 100%;transition:transform .4s ease}
+.promos.second .promoTrack{transform:translateX(-100%)}
+.promos .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:clamp(122px,33vw,148px);padding:16px 0 39px 5%;border-radius:0;background-size:min(45%,220px) auto}
+.promos .hero>div{font-size:clamp(13px,3.8vw,17px);max-width:55%;font-weight:600}
+.promos .hero strong{font-size:clamp(22px,6.8vw,35px);line-height:1.28;margin:5px 0 0;max-width:56%}
+.promos .snack{background:linear-gradient(120deg,#7c2c12,#af4018);color:#fff9eb}
+.snack svg{position:absolute;bottom:0;right:0;width:min(45%,220px);height:auto;stroke:none}
+.promos .snack strong{color:#ffdf88}
+.promoControls{position:absolute;left:calc(5% - 6px);bottom:3px;display:flex;align-items:center}
+.promoControls button{display:grid;place-items:center;width:32px;height:34px;padding:0;color:white;font-size:13px}
+.promoControls button:focus-visible{outline:2px solid white;outline-offset:-3px;border-radius:12px}
+.promoControls [aria-controls]:before{content:"";width:8px;height:8px;background:#ffffff85;border-radius:8px}
+.promoControls [aria-pressed=true]:before{width:21px;background:#fff}
+html[lang=en] .promos .hero>div{font-size:clamp(12px,3.3vw,16px)}
+html[lang=en] .promos .hero strong{font-size:clamp(18px,5.45vw,30px)}
+@media(prefers-reduced-motion:reduce){.promoTrack{transition:none}}

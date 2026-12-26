@@ -1,9 +1,11 @@
 let english=false
 try{english=localStorage.getItem('greensLanguage')==='en'}catch{}
 const translations={
- "₹79 से हर जगह":"Everywhere from ₹79",
- "₹79 से कम पर ₹15":"₹15 below ₹79",
- "₹200 या अधिक पर 2 समोसे मुफ़्त":"2 free samosas on orders of ₹200 or more",
+ "आज के ऑफ़र":"Today’s offers",
+ "₹79 या उससे ज़्यादा पर":"On orders of ₹79 or more",
+ "₹200 या उससे ज़्यादा पर":"On orders of ₹200 or more",
+ "ऑफ़र बदलना रोकें":"Pause offers",
+ "ऑफ़र बदलना शुरू करें":"Play offers",
  "2 समोसे मुफ़्त":"2 free samosas",
  "मुफ़्त":"Free",
  "कुल भुगतान":"Total to pay",

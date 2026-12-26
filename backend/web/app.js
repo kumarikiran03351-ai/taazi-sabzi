@@ -360,3 +360,38 @@ function setupProfile(me){
  }
 }
 setupProfile(window.shopCustomer)
+
+function setupOffers(){
+ const root=$('promos')
+ if(!root)return
+ const buttons=[...root.querySelectorAll('button[aria-controls]')]
+ const play=$('promoPlay')
+ let current=0,timer,origin
+ function showOffer(i){
+  current=i
+  root.classList.toggle('second',i===1)
+  buttons.forEach((button,n)=>{
+   button.setAttribute('aria-pressed',String(n===i))
+   $(button.getAttribute('aria-controls')).setAttribute('aria-hidden',String(n!==i))
+  })
+ }
+ function rotate(on){
+  clearInterval(timer)
+  timer=on?setInterval(()=>{
+   if(!document.hidden&&!sheet.open&&!$('settings').open)showOffer(1-current)
+  },5500):null
+  play.textContent=on?'Ⅱ':'▶'
+  play.setAttribute('aria-label',on?tr('ऑफ़र बदलना रोकें'):tr('ऑफ़र बदलना शुरू करें'))
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>{rotate(false);showOffer(i)})
+ play.onclick=()=>rotate(!timer)
+ root.addEventListener('touchstart',event=>{origin=event.touches.length===1?event.touches[0]:null},{passive:true})
+ root.addEventListener('touchend',event=>{
+  if(!origin)return
+  const touch=event.changedTouches[0],dx=touch.clientX-origin.clientX,dy=touch.clientY-origin.clientY
+  origin=null
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){rotate(false);showOffer(1-current)}
+ },{passive:true})
+ rotate(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
+setupOffers()

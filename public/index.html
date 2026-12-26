@@ -21,7 +21,39 @@
 </div>
 <noscript>दुकान खोलने के लिए JavaScript चालू करें।</noscript>
 <main id="top" hidden><header><img class="logo" src="/radhe.webp" alt="" width="56" height="56"><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+918808461046" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a><button type="button" id="avatar" hidden aria-label="प्रोफ़ाइल मेन्यू" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></header><nav class="accountbar"><a id="adminAccess" href="/admin" hidden>एडमिन पैनल</a></nav>
-<div class="hero"><div>₹79 से हर जगह</div><strong>फ्री डिलीवरी</strong><div>₹79 से कम पर ₹15</div></div><div class="giftBanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 5-1 10 5l2 4c10 0 7-10 2-4z"/></svg>₹200 या अधिक पर 2 समोसे मुफ़्त</div><div class="tools">
+<section class="promos" id="promos" aria-label="आज के ऑफ़र">
+ <div class="promoTrack">
+  <div class="hero" id="deliveryPromo"><div>₹79 या उससे ज़्यादा पर</div><strong>फ्री डिलीवरी</strong></div>
+  <div class="hero snack" id="snackPromo" aria-hidden="true"><div>₹200 या उससे ज़्यादा पर</div><strong>2 समोसे मुफ़्त</strong>
+   <svg aria-hidden="true" viewBox="0 0 200 132">
+    <circle cx="119" cy="82" r="70" fill="#ffd879"/>
+    <path d="M0 132Q58 86 109 114Q166 80 204 98V132" fill="#e88b36"/>
+    <ellipse cx="112" cy="116" rx="84" ry="9" fill="#80390f" opacity=".5"/>
+    <ellipse cx="110" cy="103" rx="85" ry="15" fill="#2b775b"/>
+    <ellipse cx="110" cy="99" rx="85" ry="15" fill="#fff6d6" stroke="#144f40" stroke-width="2"/>
+    <ellipse cx="110" cy="100" rx="72" ry="10" fill="#f1d199"/>
+    <g stroke="#80380f" stroke-width="2.5" stroke-linejoin="round">
+     <path fill="#eb841b" d="M85 91Q99 70 128 34Q134 27 139 36L169 88Q177 100 161 101L91 98Z"/>
+     <path fill="#ffbc36" d="M83 95L127 35Q132 29 135 33L131 88Q128 100 83 95Z"/>
+     <path fill="#d87013" d="M44 90L73 36Q78 29 85 37L126 92Q133 102 117 105Q73 111 44 100Z"/>
+     <path fill="#ffb528" d="M43 100Q37 96 42 87L74 36Q78 31 81 34L95 89Q97 95 88 99Q59 107 43 100Z"/>
+     <path fill="none" stroke="#ffe48b" stroke-width="4" d="M49 88L75 45M106 73L125 47M90 52L115 85M142 50L160 83"/>
+     <path fill="none" stroke="#a44b0f" stroke-width="3" d="M63 83l2-2m9-14 2 2m5 14 1 1m34-10 2 1m24-7 1 1m-3 12 3 1M106 93l1-1"/>
+    </g>
+    <path d="M128 94Q130 113 141 114H162Q175 112 177 94" fill="#fff4ce" stroke="#14503a" stroke-width="2"/>
+    <ellipse cx="152" cy="94" rx="24" ry="7" fill="#48934a" stroke="#14503a" stroke-width="2"/>
+    <path d="M140 95l6-2m9 2 5-1" stroke="#a5cf52" stroke-width="3"/>
+    <path d="M40 50l-9-4m18-6-4-9m123 16 8-7m-3 18 12-2" fill="none" stroke="#fff7ca" stroke-width="4"/>
+   </svg>
+  </div>
+ </div>
+ <div class="promoControls">
+  <button type="button" aria-controls="deliveryPromo" aria-label="फ्री डिलीवरी" aria-pressed="true"></button>
+  <button type="button" aria-controls="snackPromo" aria-label="2 समोसे मुफ़्त" aria-pressed="false"></button>
+  <button type="button" id="promoPlay" aria-label="ऑफ़र बदलना रोकें">Ⅱ</button>
+ </div>
+</section>
+<div class="tools">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="सब्ज़ी खोजें" maxlength="60" id="search" type="search" placeholder="सब्ज़ी खोजें · आलू, प्याज़, टमाटर…"></label><nav aria-label="श्रेणी"><button aria-pressed="true">सभी</button><button>रोज़ाना</button><button>हरी सब्ज़ियाँ</button><button>मसाले</button></nav></div>
 <div class="flex head"><h2>सभी सब्ज़ियाँ</h2><small id="available"></small></div><p id="offline" hidden>रेट नहीं मिले। <button id="retry">फिर कोशिश करें</button></p><p role="status" id="info"></p><section id="list"><p>रेट आ रहे हैं…</p></section>
 <noscript>ऑर्डर के लिए JavaScript चालू करें या दुकान पर कॉल करें।</noscript>
