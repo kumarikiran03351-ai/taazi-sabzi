@@ -68,3 +68,5 @@
 .buyer span{font-weight:700;overflow-wrap:anywhere}
 #console #history .buyer a{margin:0;padding:10px 0;color:#08653d;background:transparent;letter-spacing:.2px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:370px){#console .brand{font-size:16px;gap:7px}.brand a{font-size:12px}#console #history section{padding:12px}.dock a{font-size:13px}}
+
+#history .giftLine{background:#fff2c9;color:#68480c;font-weight:700;margin:12px 0;padding:10px 13px;border-radius:12px}

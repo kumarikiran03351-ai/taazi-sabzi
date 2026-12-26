@@ -154,3 +154,14 @@ html[lang=en] #welcome .orchard h1{font-size:clamp(25px,8.4vw,39px)}
 #orderContact input{background:white;border:1px solid #c2d9ca;border-radius:12px;padding:12px;scroll-margin-block:90px}
 #orderContact input:focus{outline:2px solid #10764e}
 #orderContact small{display:block;margin-top:8px}
+
+.giftBanner,.offerProgress{border-radius:14px;background:#fff3cd;color:#61400c;font-weight:700;font-size:15px;line-height:1.45;padding:12px 14px;margin:10px 0}
+.giftBanner{display:flex;align-items:center;justify-content:center;gap:9px}
+.giftBanner svg{flex:none;width:21px;height:21px}
+.offerProgress progress{display:block;width:100%;height:7px;accent-color:#13734a;border:none;margin-top:9px;border-radius:8px;overflow:hidden;background:#e7dbb3}
+.offerProgress progress::-webkit-progress-bar{background:#e7dbb3}
+.offerProgress progress::-webkit-progress-value{background:#13734a;border-radius:8px}
+#edit .mini:has(#cartFee){padding:0 0 8px}
+#review .mini:has(#reviewSubtotal){padding-bottom:0}
+.hero>div,.hero strong{max-width:60%}
+html[lang=en] .hero strong{font-size:clamp(19px,5.8vw,30px)}

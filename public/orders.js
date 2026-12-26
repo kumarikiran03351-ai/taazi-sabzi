@@ -35,7 +35,17 @@ function render({ref,created,detail,state,customer}){
   element(line,'span','₹'+p.amount)
   lines.push(tr(p.name)+' · '+tr(p.unit)+' × '+p.qty+' = ₹'+p.amount)
  }
- const fee=detail.near?tr('1 किमी तक फ्री डिलीवरी'):tr('डिलीवरी का खर्च अलग से पूछें')
+ if(detail.freeSamosas===2){
+  element(card,'div',tr('2 समोसे मुफ़्त')).className='giftLine'
+  lines.push(tr('2 समोसे मुफ़्त'))
+ }
+ const priced=Number.isInteger(detail.deliveryFee)
+ if(priced){
+  const subtotal=tr('सब्ज़ियों का कुल ₹')+detail.subtotal
+  element(card,'p',subtotal)
+  lines.push(subtotal)
+ }
+ const fee=priced?tr('डिलीवरी – ')+(detail.deliveryFee?'₹'+detail.deliveryFee:tr('मुफ़्त')):detail.near?tr('1 किमी तक फ्री डिलीवरी'):tr('डिलीवरी का खर्च अलग से पूछें')
  element(card,'p',fee)
  if(all&&state===0)element(card,'p',tr('WhatsApp पर ऑर्डर नंबर और पता मिलाकर ही पक्का करें।'))
  if(all&&action[state]){
@@ -47,7 +57,7 @@ function render({ref,created,detail,state,customer}){
  }else if(!all&&state===0){
   element(card,'p',tr('अगर आपने पता नहीं भेजा है तो WhatsApp पर नाम और पता भेजें।'))
   const link=element(card,'a',tr('WhatsApp पर भेजें'))
-  link.href='https://wa.me/919236537415?text='+encodeURIComponent([tr('नमस्ते, मेरा ऑर्डर #')+ref,...lines,tr('कुल ₹')+detail.total,fee,tr('कृपया समय और कुल रकम बताएँ।\nनाम और पता – ')].join('\n'))
+  link.href='https://wa.me/919236537415?text='+encodeURIComponent([tr('नमस्ते, मेरा ऑर्डर #')+ref,...lines,fee,tr('कुल ₹')+detail.total,tr('कृपया समय और कुल रकम बताएँ।\nनाम और पता – ')].join('\n'))
   link.target='_blank';link.rel='noopener noreferrer'
  }
 }

@@ -21,7 +21,7 @@
 </div>
 <noscript>दुकान खोलने के लिए JavaScript चालू करें।</noscript>
 <main id="top" hidden><header><img class="logo" src="/radhe.webp" alt="" width="56" height="56"><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+918808461046" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a><button type="button" id="avatar" hidden aria-label="प्रोफ़ाइल मेन्यू" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></header><nav class="accountbar"><a id="adminAccess" href="/admin" hidden>एडमिन पैनल</a></nav>
-<div class="hero"><div>घर बैठे मँगाएँ</div><strong>फ्री डिलीवरी</strong><div>1 किमी तक</div></div><div class="tools">
+<div class="hero"><div>₹79 से हर जगह</div><strong>फ्री डिलीवरी</strong><div>₹79 से कम पर ₹15</div></div><div class="giftBanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 5-1 10 5l2 4c10 0 7-10 2-4z"/></svg>₹200 या अधिक पर 2 समोसे मुफ़्त</div><div class="tools">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="सब्ज़ी खोजें" maxlength="60" id="search" type="search" placeholder="सब्ज़ी खोजें · आलू, प्याज़, टमाटर…"></label><nav aria-label="श्रेणी"><button aria-pressed="true">सभी</button><button>रोज़ाना</button><button>हरी सब्ज़ियाँ</button><button>मसाले</button></nav></div>
 <div class="flex head"><h2>सभी सब्ज़ियाँ</h2><small id="available"></small></div><p id="offline" hidden>रेट नहीं मिले। <button id="retry">फिर कोशिश करें</button></p><p role="status" id="info"></p><section id="list"><p>रेट आ रहे हैं…</p></section>
 <noscript>ऑर्डर के लिए JavaScript चालू करें या दुकान पर कॉल करें।</noscript>
@@ -41,9 +41,10 @@
 <div id="confirm" hidden>सारा सामान हटाएँ? <button id="yes">हाँ, हटाएँ</button><button id="no">रहने दें</button></div>
 <section id="items"></section>
 <div class="flex"><b>सब्ज़ियों का कुल दाम</b><b id="sum" aria-live="polite"></b></div>
-<fieldset><legend>दुकान से दूरी</legend>
-<label><input type="radio" name="zone" value="near">1 किमी तक · फ्री डिलीवरी</label>
-<label><input type="radio" name="zone" value="ask" checked>1 किमी से दूर या पता नहीं · खर्च पूछें</label></fieldset>
+<div class="flex mini"><span>डिलीवरी</span><b id="cartFee"></b></div>
+<div class="offerProgress" role="status"><span id="offerHint"></span><progress id="offerMeter" max="200" value="0"></progress></div>
+<div class="flex total"><b>कुल भुगतान</b><strong id="cartTotal"></strong></div>
+
 <p>सामान मिलने पर नकद या UPI से भुगतान करें।</p>
 <div id="error" role="alert"></div>
 <div class="fixedAction"><button class="bar" id="check">ऑर्डर जाँचें</button></div>
@@ -51,9 +52,10 @@
 <div id="review" hidden>
 <button id="back">टोकरी बदलें</button>
 <a href="/orders" id="track" hidden>ऑर्डर की स्थिति देखें</a><p id="ref"></p><p id="progress" role="status" hidden></p><section id="summary"></section>
+<div class="flex mini"><span>सब्ज़ियों का कुल</span><b id="reviewSubtotal"></b></div>
 <div class="flex mini"><span>डिलीवरी</span><b id="fee"></b></div>
-<div class="flex total"><b>सब्ज़ियों का कुल</b><strong id="total"></strong></div>
-<p id="note"></p>
+<div class="flex total"><b>कुल भुगतान</b><strong id="total"></strong></div>
+<p id="note" class="giftBanner" hidden>2 समोसे मुफ़्त</p>
 <section id="orderContact">
  <h3>डिलीवरी के लिए संपर्क</h3>
  <label for="buyerName">आपका नाम</label><input required id="buyerName" maxlength="60" autocomplete="name" placeholder="अपना नाम लिखें">
@@ -82,10 +84,10 @@
  <button id="saveName" type="submit">प्रोफ़ाइल सेव करें</button></form>
  </section>
  <section id="languageView" hidden><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="en" lang="en">English</button></section>
- <section id="helpView" hidden><details><summary>डिलीवरी का कितना खर्च है?</summary>दुकान से 1 किमी तक डिलीवरी मुफ़्त है। इससे दूर हैं तो WhatsApp पर अपना इलाका बताकर खर्च और समय पूछ लें।</details>
+ <section id="helpView" hidden><details><summary>डिलीवरी का कितना खर्च है?</summary>₹79 से कम की सब्ज़ियों पर ₹15 डिलीवरी फ़ीस लगेगी। ₹79 या उससे ज़्यादा पर हर जगह डिलीवरी मुफ़्त है। ₹200 या उससे ज़्यादा की सब्ज़ियों पर 2 समोसे मुफ़्त मिलेंगे।</details>
 <details><summary>पैसे कैसे दें?</summary><span class="pay">सामान मिलने पर नकद या UPI से भुगतान करें।</span> इस वेबसाइट पर पैसे नहीं लिए जाते। किसी को भी OTP या UPI PIN न बताएँ।</details>
 <details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary>प्रोफ़ाइल मेन्यू में “मेरे ऑर्डर” खोलकर अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
-<details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास सामान, दाम, तारीख और डिलीवरी की दूरी का विकल्प रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
+<details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास नाम, फ़ोन नंबर, सामान, दाम, तारीख और डिलीवरी फ़ीस का रिकॉर्ड रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
 </section>
  <div id="settingMsg" role="status"></div>
 </dialog>

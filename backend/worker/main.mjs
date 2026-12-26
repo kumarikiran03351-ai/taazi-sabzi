@@ -7,10 +7,16 @@ const policy={
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:policy})
 const fail=status=>json({error:status},status)
+const offers={freeAt:79,fee:15,giftAt:200}
+function priceOrder(rows){
+ const subtotal=rows.reduce((sum,row)=>sum+row.amount,0)
+ const deliveryFee=subtotal<offers.freeAt?offers.fee:0
+ return {subtotal,deliveryFee,total:subtotal+deliveryFee,freeSamosas:subtotal>=offers.giftAt?2:0}
+}
 async function catalog(env){
  const row=await env.DB.prepare('SELECT revision,payload FROM inventory WHERE id=1').first()
  const values=row?JSON.parse(row.payload):products.map(p=>[p[2],true])
- return {revision:row?.revision||0,items:products.map(([name,unit],i)=>({name,unit,rate:values[i][0],stock:values[i][1]}))}
+ return {offers,revision:row?.revision||0,items:products.map(([name,unit],i)=>({name,unit,rate:values[i][0],stock:values[i][1]}))}
 }
 function owner(req,env){
  const email=req.headers.get('oai-authenticated-user-email')
@@ -47,7 +53,7 @@ async function quote(req,url,env,admin=false){
  const current=await catalog(env)
  if(current.items.some((p,i)=>quantities[i]&&!p.stock))return json(current,409)
  const rows=current.items.flatMap(({name,unit,rate},i)=>quantities[i]?[{name,unit,rate,qty:quantities[i],amount:rate*quantities[i]}]:[])
- return json({rows,total:rows.reduce((s,r)=>s+r.amount,0),ref:crypto.randomUUID().slice(0,8).toUpperCase()})
+ return json({rows,...priceOrder(rows),ref:crypto.randomUUID().slice(0,8).toUpperCase()})
 }
 export default {async fetch(req,env={},ctx){
  const url=new URL(req.url)

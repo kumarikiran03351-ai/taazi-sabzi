@@ -162,8 +162,8 @@ async function shop(req,url,env,user,ctx){
   return result.meta.changes?json({ok:true}):fail(409)
  }
  if(path!=='/api/orders'||!buyer)return fail(403)
- const {key,q,revision,near}=input
- if(typeof key!=='string'||!/^[a-f0-9-]{36}$/.test(key)||typeof near!=='boolean'||!Array.isArray(q)||q.length!==products.length||!q.some(Boolean)||q.some(n=>!Number.isInteger(n)||n<0||n>99))return fail(422)
+ const {key,q,revision}=input
+ if(typeof key!=='string'||!/^[a-f0-9-]{36}$/.test(key)||!Array.isArray(q)||q.length!==products.length||!q.some(Boolean)||q.some(n=>!Number.isInteger(n)||n<0||n>99))return fail(422)
  const existing=()=>env.DB.prepare('SELECT ref,detail FROM shop_orders WHERE buyer=? AND request_key=?').bind(buyer,key).first()
  const prior=await existing()
  if(prior)return json({ref:prior.ref,...JSON.parse(prior.detail)})
@@ -181,7 +181,8 @@ async function shop(req,url,env,user,ctx){
  const current=await catalog(env)
  if(revision!==current.revision||current.items.some((p,i)=>q[i]&&!p.stock))return fail(409)
  const rows=current.items.flatMap(({name,unit,rate},i)=>q[i]?[{name,unit,qty:q[i],amount:rate*q[i]}]:[])
- const detail={rows,customer,total:rows.reduce((s,r)=>s+r.amount,0),near}
+ const detail={rows,customer,...priceOrder(rows)}
+ if(input.expectedTotal!==undefined&&input.expectedTotal!==detail.total)return fail(409)
  const ref=crypto.randomUUID().slice(0,13).replace('-','').toUpperCase()
  const now=Date.now()
  const result=await env.DB.prepare('INSERT OR IGNORE INTO shop_orders (ref,buyer,request_key,created,detail) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM shop_orders WHERE buyer=? AND created>?)<10 AND COALESCE((SELECT revision FROM inventory WHERE id=1),0)=?').bind(ref,buyer,key,now,JSON.stringify(detail),buyer,now-60000,revision).run()

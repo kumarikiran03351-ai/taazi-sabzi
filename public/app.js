@@ -4,10 +4,12 @@ let q=data.map(()=>0)
 try{let a=JSON.parse(localStorage.sabzi1);if(Array.isArray(a)&&a.length===q.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=99))q=a}catch{}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/़/g,'').trim()
 let complete=false,submitting=false
+let offers
 let revision=-1,stock=data.map(()=>false),loading=false
 function applyCatalog(result){
  if(complete||submitting||result.revision<=revision)return
  const updated=revision!==-1
+ offers=result.offers
  revision=result.revision
  let removed=[]
  result.items.forEach((p,i)=>{
@@ -59,7 +61,18 @@ function draw(){
  const count=q.reduce((a,b)=>a+b,0),total=q.reduce((a,b,i)=>a+b*data[i][2],0)
  cart.hidden=!count
  if(!count){items.replaceChildren();if(sheet.open&&!complete)sheet.close();return}
- cart.innerHTML=`<span><i>${count}</i> ₹${total}</span><span>${tr('टोकरी देखें')}</span>`
+ const fee=total<offers.freeAt?offers.fee:0
+ const target=fee?offers.freeAt:offers.giftAt
+ const left=target-total
+ $('cartFee').textContent=fee?'₹'+fee:tr('मुफ़्त')
+ $('cartTotal').textContent='₹'+(total+fee)
+ $('offerHint').textContent=left<=0?tr('2 समोसे मुफ़्त'):(
+  fee?tr('₹X और जोड़ें और डिलीवरी मुफ़्त पाएँ'):tr('₹X और जोड़ें और 2 समोसे मुफ़्त पाएँ')
+ ).replace('₹X','₹'+left)
+ $('offerMeter').max=target
+ $('offerMeter').value=Math.min(total,target)
+ $('offerMeter').setAttribute('aria-label',$('offerHint').textContent)
+ cart.innerHTML=`<span><i>${count}</i> ₹${total+fee}</span><span>${tr('टोकरी देखें')}</span>`
  items.innerHTML=q.map((n,i)=>n?row(i,true):'').join('')
  sum.textContent='₹'+total
 }
@@ -104,11 +117,10 @@ $('no').onclick=()=>{$('confirm').hidden=true}
 $('back').onclick=edit
 sheet.onclose=()=>{
  edit()
- document.querySelector('[value=ask]').checked=true
 }
 search.oninput=()=>{selectCategory(0);document.querySelector('.tools').scrollIntoView()}
 let pending
-function review({rows,total,ref},near){
+function review({rows,subtotal,deliveryFee,total,freeSamosas,ref}){
  const saved=ref.length===12
  complete=saved
  $('back').hidden=saved
@@ -121,7 +133,7 @@ function review({rows,total,ref},near){
  $('step').textContent=saved?tr('WhatsApp पर भेजें · 9236537415'):tr('सामान मिलने पर भुगतान')
  $('how').textContent=saved?tr('मैसेज में अपना नाम और पूरा पता जोड़कर भेजें। दुकान से जवाब मिलने पर ऑर्डर पक्का होगा।'):tr('नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।')
  if(saved){q.fill(0);save()}
- if(!saved)pending={q:[...q],revision,near,key:crypto.randomUUID()}
+ if(!saved)pending={q:[...q],revision,expectedTotal:total,key:crypto.randomUUID()}
  $('place').hidden=saved
  order.hidden=!saved
  document.getElementById("track").hidden=!saved
@@ -129,7 +141,8 @@ function review({rows,total,ref},near){
  $('copy').hidden=!saved
  $('ref').hidden=!saved
  $('sent').textContent=''
- const fee=near?tr('1 किमी तक फ्री'):tr('खर्च दुकान से पूछें')
+ const fee=deliveryFee?'₹'+deliveryFee:tr('मुफ़्त')
+ $('reviewSubtotal').textContent='₹'+subtotal
  $('ref').textContent=tr('ऑर्डर #')+ref
  $('summary').replaceChildren()
  const lines=rows.map(({name,unit,qty,amount})=>{
@@ -143,8 +156,9 @@ function review({rows,total,ref},near){
  })
  $('fee').textContent=fee
  $('total').textContent='₹'+total
- $('note').textContent=near?tr('डिलीवरी का कोई अलग खर्च नहीं।'):tr('डिलीवरी का खर्च इसमें शामिल नहीं है। दुकान से पहले पूछ लें।')
- draft=[tr('नमस्ते, मेरा ऑर्डर #')+ref,...lines,tr('सब्ज़ियों का कुल ₹')+total,tr('डिलीवरी – ')+fee,tr('कृपया डिलीवरी का समय और कुल रकम बताएँ।\nनाम और पता – ')].join('\n')
+ $('note').hidden=!freeSamosas
+ if(freeSamosas)lines.push(tr('2 समोसे मुफ़्त'))
+ draft=[tr('नमस्ते, मेरा ऑर्डर #')+ref,...lines,tr('सब्ज़ियों का कुल ₹')+subtotal,tr('डिलीवरी – ')+fee,tr('कुल भुगतान')+' ₹'+total,tr('कृपया डिलीवरी का समय और कुल रकम बताएँ।\nनाम और पता – ')].join('\n')
  if(saved)order.href='https://wa.me/919236537415?text='+encodeURIComponent(draft)
  $('title').textContent=saved?tr('ऑर्डर सेव हो गया'):tr('अपना ऑर्डर जाँचें')
  $('edit').hidden=true
@@ -155,14 +169,12 @@ function review({rows,total,ref},near){
 $('check').onclick=async()=>{
  if(!q.some(Boolean)||$('check').disabled)return
  const id=++actionId
- const near=document.querySelector('input[name=zone]:checked').value==='near'
  active=new AbortController()
  const timer=setTimeout(()=>active.abort(),10000)
  $('error').textContent=''
  $('check').disabled=true
  $('check').textContent=tr('भाव जाँच रहे हैं…')
  items.inert=true
- document.querySelector('fieldset').disabled=true
  $('clear').disabled=$('yes').disabled=true
  try{
   const response=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),signal:active.signal})
@@ -170,12 +182,12 @@ $('check').onclick=async()=>{
   if(!response.ok)throw Error()
   const quote=await response.json()
   if(id!==actionId)return
-  if(quote.rows.some(row=>data.find(p=>p[0]===row.name)?.[2]!==row.rate)||quote.total!==q.reduce((s,n,i)=>s+n*data[i][2],0)){
+  if(quote.rows.some(row=>data.find(p=>p[0]===row.name)?.[2]!==row.rate)||quote.subtotal!==q.reduce((s,n,i)=>s+n*data[i][2],0)){
    applyCatalog(await (await fetch('/api/catalog')).json())
    $('error').textContent=tr('भाव बदल गए हैं। टोकरी फिर जाँचें।')
    return
   }
-  review(quote,near)
+  review(quote)
  }catch{
   if(id===actionId)$('error').textContent=tr('भाव जाँचे नहीं जा सके। इंटरनेट जाँचें और फिर कोशिश करें। टोकरी में सामान है।')
  }finally{
@@ -189,7 +201,6 @@ $('check').onclick=async()=>{
 }
 function unlock(){
  items.inert=false
- document.querySelector('fieldset').disabled=false
  $('clear').disabled=$('yes').disabled=false
 }
 sheet.addEventListener('close',unlock)
@@ -222,7 +233,7 @@ $('place').onclick=async()=>{
   if(r.status===429){$('sent').textContent=tr('एक मिनट बाद फिर कोशिश करें।');return}
   if(!r.ok)throw Error()
   const saved=await r.json()
-  if(id===actionId)review(saved,saved.near)
+  if(id===actionId)review(saved)
  }catch{if(id===actionId)$('sent').textContent=tr('सेव नहीं हो पाया। इंटरनेट और कुकी की सेटिंग जाँचें और फिर कोशिश करें।')}
  finally{$('orderContact').inert=false;submitting=false;$('close').disabled=false;b.textContent=tr('ऑर्डर सेव करें');b.disabled=false;$('back').disabled=false}
 }
