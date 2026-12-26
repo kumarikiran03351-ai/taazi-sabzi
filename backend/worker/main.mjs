@@ -54,7 +54,7 @@ export default {async fetch(req,env={},ctx){
  const admin=url.pathname==='/api/admin'
  const isPanel=['/admin','/admin/','/admin.html'].includes(url.pathname)
  let user=null,manager=false
- if(admin||isPanel||['/api/team','/api/me','/api/history','/api/signout','/api/google','/api/orders','/api/status','/api/alerts'].includes(url.pathname)){
+ if(admin||isPanel||['/api/team','/api/me','/api/history','/api/signout','/api/google','/api/orders','/api/status','/api/alerts','/api/profile'].includes(url.pathname)){
   try{
    user=await account(req,env)
    if(admin||isPanel)manager=await isManager(req,env,user)

@@ -1,6 +1,6 @@
 const origin='https://taazi-sabzi-kalyanpur.botanicalfeast.chatgpt.site'
 const read=new Set(['catalog','me','history','team','panel'])
-const write=new Set(['orders','quote','google','signout','team','admin','status','alerts'])
+const write=new Set(['orders','quote','google','signout','team','admin','status','alerts','profile'])
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  const fail=status=>res.status(status).json({error:status})

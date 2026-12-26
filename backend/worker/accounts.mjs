@@ -61,7 +61,9 @@ async function verifyGoogle(token,env,nonce){
  const {user,access_token}=await r.json()
  if(!access_token||!user?.email_confirmed_at||user.email?.toLowerCase()!==claims.email.toLowerCase()||
  !user.identities?.some(i=>i.provider==='google'&&i.id===claims.sub))return null
- return {sub:user.id,email:user.email}
+ const name=typeof claims.name==='string'?claims.name.trim().slice(0,60):''
+ const phone=user.phone_confirmed_at&&/^\+?[0-9]{7,15}$/.test(user.phone||'')?user.phone:''
+ return {sub:user.id,email:user.email,name,phone}
 }
 async function body(req,max){
  const reader=req.body?.getReader()
@@ -85,7 +87,8 @@ async function shop(req,url,env,user,ctx){
   if(path==='/api/me'){
    const challenge=cookie(req,'__Host-google')
    const nonce=challenge.length===72?challenge:opaque()
-   const res=json({google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
+   const profile=user?await env.DB.prepare('SELECT display_name AS name,verified_phone AS phone FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
+   const res=json({profile,google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
    if(!user&&(!guest||guest.length!==72))res.headers.append('Set-Cookie',setCookie('__Host-guest',opaque(),15552000))
    if(env.GOOGLE_CLIENT_ID&&!user&&url.searchParams.has('login'))res.headers.append('Set-Cookie',setCookie('__Host-google',nonce,600))
    return res
@@ -106,6 +109,14 @@ async function shop(req,url,env,user,ctx){
  if(!input)return fail(400)
  if(path==='/api/alerts')return admin?subscribe(env,actor(req,env,user),input,url.origin):fail(403)
  if(path==='/api/team')return team(env,input)
+ if(path==='/api/profile'){
+  if(!user)return fail(403)
+  if(Object.keys(input).length!==1||typeof input.name!=='string')return fail(422)
+  const name=input.name.normalize('NFC').trim()
+  if(!name||name.length>60||!/[\p{L}]/u.test(name)||/[\p{Cc}<>\u202a-\u202e\u2066-\u2069]/u.test(name))return fail(422)
+  await env.DB.prepare('INSERT INTO shop_profiles(subject,display_name) VALUES(?,?) ON CONFLICT(subject) DO UPDATE SET display_name=excluded.display_name').bind(user.subject,name).run()
+  return json({name})
+ }
  if(path==='/api/signout'){
   await env.DB.prepare('DELETE FROM shop_sessions WHERE digest=? OR expires<=?').bind(await digest(cookie(req,'__Host-shop')),Date.now()).run()
   const r=json({ok:true})
@@ -116,6 +127,8 @@ async function shop(req,url,env,user,ctx){
   if(user)return fail(409)
   const id=await verifyGoogle(input.credential,env,cookie(req,'__Host-google')).catch(()=>null)
   if(!id)return fail(403)
+  await env.DB.prepare(`INSERT INTO shop_profiles(subject,display_name,verified_phone) VALUES(?,?,?)
+   ON CONFLICT(subject) DO UPDATE SET display_name=COALESCE(NULLIF(shop_profiles.display_name,''),excluded.display_name),verified_phone=excluded.verified_phone`).bind(id.sub,id.name,id.phone).run()
   const token=opaque(),ttl=7*86400
   if(buyer?.startsWith('b:'))await env.DB.prepare('UPDATE OR IGNORE shop_orders SET buyer=? WHERE buyer=?').bind('g:'+id.sub,buyer).run()
   await env.DB.prepare('DELETE FROM shop_sessions WHERE expires<=?').bind(Date.now()).run()

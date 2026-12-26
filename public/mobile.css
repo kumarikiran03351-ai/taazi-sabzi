@@ -106,3 +106,35 @@ footer details[open] summary:after{content:"−"}
  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
 }
 #signButton [role=button] svg{stroke:none;fill:initial}
+
+/* Signed-in account menu */
+#avatar{width:44px;height:44px;border-radius:50%;background:#064832;color:#fff;flex:none}
+#avatar:not([hidden]){display:grid;place-items:center}
+#avatar svg{width:23px;height:23px}
+header a,header .logo{flex:none}
+header>div{min-width:0}
+@media(max-width:420px){header{gap:7px}header .logo{width:38px;height:38px;padding:6px;border-radius:12px}header h1{font-size:clamp(17px,5vw,21px)}header p{font-size:12px}}
+#settings{width:min(430px,100%);padding:0 21px max(22px,env(safe-area-inset-bottom));color:#113c2c}
+.settingHead{position:sticky;top:0;background:white;display:flex;align-items:center;padding:14px 0;gap:8px;border-bottom:1px solid #e5eee8}
+.settingHead h2{font-size:21px;outline:none}
+.settingHead button{width:44px;background:#f0f7f2;border-radius:50%;font-size:23px}
+#dismiss{margin-left:auto}
+#choices button,#languageView button{width:100%;display:flex;align-items:center;text-align:left;font-size:17px;gap:13px;padding:17px 5px;border-bottom:1px solid #edf2ee}
+#choices button[data-view]:after{content:'›';font-size:24px;line-height:1;color:#648074;margin-left:auto}
+#choices small{font-weight:450;color:#597166;margin-left:auto;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#choices small + *{margin:0}
+#choices button:has(small):after{margin-left:0}
+#settings #logout{color:#aa352c;border:0}
+#settings input{border:1px solid #ceded4;border-radius:13px;padding:13px;margin-top:6px}
+#settings input:focus{outline:2px solid #147349}
+#settings input[readonly]{background:#f4f6f4;color:#52685c}
+#settings #saveName{background:#075338;color:white;border-radius:14px;width:100%;margin-top:20px;padding:13px}
+#settings button:disabled{opacity:.55}
+#languageView button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+#settingMsg:not(:empty){padding:12px 0 0}
+#helpView details{font-size:16px;padding:15px 0}
+@media(min-width:600px){#settings{margin:auto;border-radius:22px}}
+#nameForm label{display:block;background:none;height:auto;border:none;padding:0;color:#385947;font-weight:600;font-size:15px}
+#settings #logout svg,#choices svg{flex:none}
+html[lang=en] .sold{font-size:12px}
+html[lang=en] .orchard h1{font-size:clamp(26px,7.7vw,40px)}
