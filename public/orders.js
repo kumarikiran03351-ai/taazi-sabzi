@@ -88,8 +88,14 @@ async function show(){
    last=signature
   }
   by('next').hidden=!more
-  by('stamp').textContent=tr('● लाइव · ')+new Date().toLocaleTimeString(english?'en-IN':'hi-IN')
- }catch{if(run===generation)by('stamp').textContent=tr('कनेक्शन टूटा · फिर कोशिश जारी है')}
+  by('live').hidden=!all
+  by('stamp').textContent=all?tr('● लाइव · ')+new Date().toLocaleTimeString(english?'en-IN':'hi-IN'):''
+ }catch{
+  if(run===generation){
+   by('live').hidden=false
+   by('stamp').textContent=tr('कनेक्शन टूटा · फिर कोशिश जारी है')
+  }
+ }
  finally{
   if(run===generation){
    by('refresh').disabled=by('next').disabled=false
@@ -138,7 +144,7 @@ async function setupBell(){
  }catch{button.hidden=true;hint(tr('फ़ोन की सूचना नहीं जुड़ी। पेज फिर खोलें।'))}
 }
 function start(){
- by('live').hidden=false
+ by('live').hidden=!all
  if(all){
   by('desk').hidden=false
   setupBell()
@@ -168,9 +174,9 @@ async function init(){
  by('who').textContent=me.signed?me.email:all&&me.admin?tr('दुकान के ऑर्डर'):manage||all?tr('दुकान के मालिक का खाता चुनें।'):tr('यहाँ इसी ब्राउज़र से किए गए ऑर्डर दिखते हैं।')
  say('')
  if(me.signed){
-  by('exit').hidden=false
+  by('exit').hidden=!(me.admin&&(all||params.has('logout')))
   by('exit').onclick=async()=>{try{if(!(await post('/api/signout',{})).ok)throw Error();location.replace('/')}catch{say(tr('लॉग आउट नहीं हुआ। फिर कोशिश करें।'))}}
-  if(params.has('logout'))by('exit').focus()
+  if(!by('exit').hidden&&params.has('logout'))by('exit').focus()
  }else if(me.google){
   by('signin').hidden=false
   if(all||manage){
