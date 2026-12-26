@@ -1,0 +1,11 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07482f"><title>रेट और स्टॉक | ताज़ी सब्ज़ियाँ</title><link rel="stylesheet" href="/admin.css">
+<main><header><a href="/">ताज़ी सब्ज़ियाँ</a><a href="/orders?all=1">सभी ऑर्डर</a><a id="logout" href="/signout-with-chatgpt?return_to=%2F" target="_top">लॉग आउट</a></header>
+<details id="team" hidden><summary>एडमिन जोड़ें या हटाएँ</summary>
+<p>दूसरे एडमिन दाम और स्टॉक बदल सकते हैं। वे सभी ऑर्डर देख सकते हैं और उनकी स्थिति बदल सकते हैं।</p>
+<label for="mail">नए एडमिन का Gmail</label>
+<div class="actions"><input id="mail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name@gmail.com" maxlength="74"><button id="addMember">जोड़ें</button></div>
+<div id="teamStatus" role="status"></div><section id="members"></section></details><h1>रेट और स्टॉक</h1><p id="counts">सूची खुल रही है…</p>
+<div class="tools"><input type="search" id="find" placeholder="सब्ज़ी खोजें" aria-label="सब्ज़ी खोजें"><select id="filter" aria-label="स्टॉक"><option value="all">सभी</option><option value="yes">उपलब्ध</option><option value="no">खत्म</option><option value="changed">बदले हुए</option></select></div>
+<div class="head"><b>सब्ज़ी</b><b>रेट (₹)</b><b>स्टॉक</b></div>
+<section id="rows"></section><p id="empty" hidden>कोई सब्ज़ी नहीं मिली।</p>
+<footer><div role="status" id="msg"></div><div class="actions"><button id="reset">रीसेट</button><button id="save" class="primary" disabled>बदलाव सेव करें</button></div></footer></main><script src="/admin.js"></script></html>

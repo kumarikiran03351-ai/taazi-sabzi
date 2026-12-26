@@ -1,0 +1,1 @@
+CREATE TABLE shop_team (email TEXT PRIMARY KEY NOT NULL, added_at INTEGER NOT NULL);

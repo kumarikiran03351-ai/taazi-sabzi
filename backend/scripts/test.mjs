@@ -1,0 +1,85 @@
+import {env} from './mock.mjs'
+import assert from 'node:assert/strict'
+import worker from '../dist/server/index.js'
+const origin='https://example.test'
+const q=Array(16).fill(0)
+const send=(input,override={})=>worker.fetch(new Request(origin+'/api/quote',{method:'POST',headers:{origin,'content-type':'application/json',...override},body:JSON.stringify(input)}),env)
+for(let bad of [q,[],null,{},[1],{rate:1},...[-1,1.2,'2',null,100,true].map(x=>[x,...q.slice(1)])])assert.equal((await send(bad)).status,422)
+q[0]=2;q[12]=1
+assert.equal((await send(q,{origin:'https://other.example'})).status,403)
+assert.equal((await send(q,{'content-type':'text/plain'})).status,415)
+assert.equal((await send('x'.repeat(513))).status,413)
+const quote=await (await send(q)).json()
+assert.equal(quote.total,70);assert.equal(quote.rows.length,2)
+for(const path of ['/','/app.js','/ride.svg','/mobile.css','/veg.webp','/qr.png','/api/quote','/unknown']){
+ const res=await worker.fetch(new Request(origin+path))
+ assert.equal(res.status,path==='/unknown'?404:path==='/api/quote'?405:200)
+ assert.ok(res.headers.get('content-security-policy').includes("frame-ancestors 'none'"))
+}
+console.log('Passed quote, request validation, assets and headers')
+const auth={'oai-authenticated-user-id':'local','oai-authenticated-user-email':'test@example.test'}
+env.SHOP_OWNER_EMAIL=auth['oai-authenticated-user-email']
+const values=Array.from({length:16},()=>[32,true])
+const admin=(revision,headers=auth)=>worker.fetch(new Request(origin+'/api/admin',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify({revision,values})}),env)
+assert.equal((await admin(0,{})).status,403)
+assert.equal((await admin(0,{...auth,'oai-authenticated-user-email':'other@example.test'})).status,403)
+assert.equal((await admin(0,{...auth,origin:'https://other.test'})).status,403)
+values[0][0]=0
+assert.equal((await admin(0)).status,422)
+values[0]=[22,false]
+assert.equal((await admin(0)).status,200)
+assert.equal((await admin(0)).status,409)
+assert.equal((await send(q)).status,409)
+values[0][1]=true
+assert.equal((await admin(1)).status,200)
+assert.equal((await (await send(q)).json()).total,76)
+assert.equal((await (await worker.fetch(new Request(origin+'/api/catalog'),env)).json()).items[0].rate,22)
+assert.ok((await (await worker.fetch(new Request(origin+'/admin',{headers:auth}),env)).text()).includes('id="save"'))
+assert.ok(!(await (await worker.fetch(new Request(origin+'/admin.html'),env)).text()).includes('id="save"'))
+console.log('Verified permissions, rate edits, conflicts, out-of-stock rejection and restock')
+const get=async(path,headers={})=>worker.fetch(new Request(origin+path,{headers}),env)
+const post=async(path,headers,data)=>worker.fetch(new Request(origin+path,{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(data)}),env)
+const guest={cookie:(await get('/api/me')).headers.get('set-cookie').split(';')[0]}
+const input={key:crypto.randomUUID(),q,near:true,revision:2}
+const first=await (await post('/api/orders',guest,input)).json()
+assert.equal(first.total,76)
+assert.equal((await (await post('/api/orders',guest,input)).json()).ref,first.ref)
+assert.equal((await (await get('/api/history',guest)).json()).length,1)
+assert.equal((await (await get('/api/history')).json()).length,0)
+assert.equal((await get('/api/history?all=1',guest)).status,403)
+const status={ref:first.ref,state:1,previous:0}
+assert.equal((await post('/api/status',guest,status)).status,403)
+assert.equal((await post('/api/status',auth,status)).status,200)
+assert.equal((await (await get('/api/history',guest)).json())[0].state,1)
+env.GOOGLE_CLIENT_ID='test'
+assert.equal((await get('/api/history?all=1',auth)).status,403)
+assert.equal((await post('/api/google',guest,{credential:'bad'})).status,403)
+console.log('Order creation, duplicate request, isolation, access control and status tests passed')
+delete env.GOOGLE_CLIENT_ID
+env.SHOP_PRIMARY_EMAIL='boss@gmail.com'
+const lead={...auth,'oai-authenticated-user-email':env.SHOP_PRIMARY_EMAIL}
+const member={...auth,'oai-authenticated-user-email':'assistant@gmail.com'}
+const change=(op,email,headers=lead)=>post('/api/team',headers,{op,email})
+assert.equal((await get('/api/team',guest)).status,403)
+assert.equal((await change('add','assistant@gmail.com')).status,200)
+assert.equal((await get('/api/history?all=1',member)).status,200)
+assert.equal((await change('add','assistant@gmail.com')).status,409)
+assert.equal((await change('remove','boss@gmail.com')).status,409)
+assert.equal((await change('add','test@bad.com')).status,422)
+assert.equal((await change('add','b@gmail.com',member)).status,403)
+assert.equal((await get('/api/team',member)).status,403)
+assert.equal((await change('remove','assistant@gmail.com')).status,200)
+assert.equal((await get('/api/history?all=1',member)).status,403)
+env.GOOGLE_CLIENT_ID='test'
+const token=crypto.randomUUID()
+const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))))
+await env.DB.prepare('INSERT INTO shop_sessions VALUES (?,?,?,?)').bind(hash,'test-user',env.SHOP_PRIMARY_EMAIL,Date.now()+60000).run()
+assert.equal((await get('/api/team',auth)).status,403)
+assert.equal((await get('/api/team',{cookie:'__Host-shop='+token})).status,200)
+console.log('Team permission and revocation tests passed')
+for(const file of ['/','/app.js','/orders.js','/orders']){
+ const text=await (await get(file)).text()
+ assert.doesNotMatch(text,/टेस्ट|सैंपल|उदाहरण|wa\.me\/918808461046/)
+ if(file!='/orders')assert.match(text,/wa\.me\/919236537415/)
+}
+console.log('Live copy and WhatsApp links passed')
