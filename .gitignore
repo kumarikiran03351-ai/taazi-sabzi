@@ -1,0 +1,10 @@
+.env*
+*.pem
+*.key
+.vercel/
+node_modules/
+.wrangler/
+backend/dist/
+backend/worker/index.js
+*.sqlite*
+*.db
