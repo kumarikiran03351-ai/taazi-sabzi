@@ -71,3 +71,22 @@ footer details[open] summary:after{content:"−"}
 .staff{border-top:1px solid #e6ece7;color:#466257;padding:16px 0 6px;min-height:44px}
 @media(max-width:540px){#welcome{padding:0;background:#fff;align-items:start}.entry{width:100%;border-radius:0;box-shadow:none}.orchard{padding:clamp(23px,5svh,55px) 0 24px;border-radius:0 0 42px 42px}.orchard img{max-width:44svh}.enter{padding-top:clamp(22px,4.8svh,48px)}}
 @media(min-width:880px){.entry{display:grid;grid-template-columns:1.1fr 1fr;width:min(960px,95vw);align-items:stretch}.orchard,.enter{display:flex;flex-direction:column;justify-content:center;padding:60px 26px}.orchard img{width:100%;margin-top:32px}.enter{padding:48px 34px}.staff{margin-top:10px}}
+#welcome{background:radial-gradient(ellipse at 20% 10%,#fff9dd,transparent 57%),linear-gradient(130deg,#e0edde,#d2e8db)}
+.orchard{background:linear-gradient(#fffdf3,#fff3cf)}
+.orchard img{mix-blend-mode:normal;mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.town{background:#ffffffa6;border:1px solid #e5e9cd;border-radius:30px;align-self:center;width:fit-content;margin:auto auto 0;padding:6px 14px}
+.orchard h1{margin:20px 0 6px}
+.sprout{color:#0b573a;display:block;margin:0 auto 9px;width:46px;height:40px;stroke:none}
+.sprout path:last-child{stroke:#0b573a;stroke-width:2.2}
+.enter h2{font-size:30px}
+.enter p{max-width:293px;margin:7px auto 22px;text-wrap:balance}
+#signButton{width:min(100%,320px);margin:auto;min-height:40px;box-shadow:0 4px 14px #0d492011;border-radius:30px}
+.smallprint{margin:17px auto 23px;text-wrap:balance}
+.shopInfo{border-top:1px solid #e1ebe5;padding:0;margin:0 auto;width:min(100%,320px);color:#5c7064;font-size:14px}
+.shopInfo summary{list-style:none;cursor:pointer;padding:16px 6px 10px;min-height:44px}
+.shopInfo summary::-webkit-details-marker{display:none}
+.shopInfo summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:0 0 3px 9px}
+.shopInfo[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+.shopInfo address{font-style:normal;line-height:1.7}
+.shopInfo .staff{color:#53695c;border:none;margin:0;padding:10px 0;font-weight:500}
+@media(max-width:540px){#welcome{background:white}.sprout{display:none}.orchard{padding:clamp(18px,4svh,38px) 0 18px}.orchard h1{margin-top:14px}.orchard img{margin-top:16px}.enter{padding-top:25px}.enter h2{font-size:26px}}

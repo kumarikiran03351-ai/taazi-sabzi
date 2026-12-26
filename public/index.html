@@ -9,13 +9,13 @@
    <img src="/basket.webp" width="1774" height="887" alt="ताज़ी सब्ज़ियों की टोकरी">
   </div>
   <div class="enter">
-   <h2>स्वागत है!</h2>
-   <p>सब्ज़ियाँ चुनने और अपने ऑर्डर देखने के लिए<br>Google से लॉग इन करें।</p>
+   <svg class="sprout" viewBox="0 0 48 40" aria-hidden="true"><path fill="#14764c" d="M23 26C22 10 32 5 45 4Q45 26 23 26"/><path fill="#88a932" d="M21 26Q4 28 3 10Q20 10 21 26"/><path d="M23 36Q22 22 36 13M23 32Q20 23 11 18"/></svg><h2>स्वागत है!</h2>
+   <p>अपनी पसंद की सब्ज़ियाँ चुनने के लिए लॉग इन करें।</p>
    <div id="signButton"></div>
    <div id="loginMsg" role="status">लॉगिन खुल रहा है…</div>
    <button hidden id="again" type="button">फिर कोशिश करें</button>
-   <div class="smallprint">इस ब्राउज़र के पुराने ऑर्डर भी आपके खाते में जुड़ जाएँगे।</div>
-   <a class="staff" href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>एडमिन लॉगिन</a>
+   <div class="smallprint">इस ब्राउज़र के पुराने ऑर्डर आपके खाते से जुड़ जाएँगे।</div>
+   <details class="shopInfo"><summary>दुकान की जानकारी</summary><address>प्लॉट नं. 1/814, आवास विकास 3, अम्बेडकरपुरम<br>पानी की टंकी और कम्युनिटी सेंटर के पास<br>कल्याणपुर, कानपुर – 208017</address><a class="staff" href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>एडमिन लॉगिन</a></details>
   </div>
  </section>
 </div>
@@ -37,7 +37,7 @@
 <details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary><a href="/orders">मेरे ऑर्डर</a> में अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
 <details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास सामान, दाम, तारीख और डिलीवरी की दूरी का विकल्प रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
 <div class="links"><a href="/orders">मेरे ऑर्डर</a><a href="#top">ऊपर जाएँ ↑</a></div>
-<a class="storeAdmin" href="/admin">दुकान का एडमिन लॉगिन</a></footer>
+</details></footer>
 
 <button class="bar" aria-live="polite" id="cart" hidden></button></main>
 <dialog id="sheet" aria-labelledby="title">

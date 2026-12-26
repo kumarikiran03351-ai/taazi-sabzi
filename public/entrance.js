@@ -33,7 +33,7 @@
       location.replace('/')
      }catch{error('लॉगिन नहीं हुआ। पेज फिर खोलकर कोशिश करें।')}
     }})
-    google.accounts.id.renderButton(el('signButton'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'hi',width:Math.min(320,el('signButton').clientWidth)})
+    google.accounts.id.renderButton(el('signButton'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:'hi',width:Math.min(320,el('signButton').clientWidth)})
     msg.textContent=''
    }catch{error('Google लॉगिन नहीं खुला।')}
   }
