@@ -1,3 +1,4 @@
+;(()=>{
 const $=id=>document.getElementById(id)
 let revision,items=[],draft=[],busy=false,dirty=false,stale=false
 const changed=i=>items[i].rate!==Number(draft[i][0])||items[i].stock!==draft[i][1]
@@ -99,7 +100,21 @@ async function manageTeam(op,email){
 }
 $('addMember').onclick=()=>manageTeam('add',$('mail').value.trim().toLowerCase())
 $('mail').onkeydown=e=>{if(e.key==='Enter')$('addMember').click()}
+function selectPanel(){
+ const id=['#rates','#preferences'].includes(location.hash)?location.hash.slice(1):'inbox'
+ for(const tab of document.querySelectorAll('.dock a')){
+  const selected=tab.hash==='#'+id
+  $(tab.hash.slice(1)).hidden=!selected
+  if(selected)tab.setAttribute('aria-current','page')
+  else tab.removeAttribute('aria-current')
+ }
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',selectPanel)
+selectPanel()
 fetch('/api/me').then(r=>r.json()).then(me=>{
+ if(!me.admin){location.replace('/orders?manage=1');return}
+ $('adminEmail').textContent=me.email||'एडमिन'
  if(me.google){
   $('logout').href='/orders?logout=1'
   $('logout').onclick=async e=>{
@@ -108,9 +123,11 @@ fetch('/api/me').then(r=>r.json()).then(me=>{
    try{
     const r=await fetch('/api/signout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
     if(!r.ok)throw Error()
-    location.replace('/')
+    dirty=false;location.replace('/')
    }catch{alert('लॉग आउट नहीं हुआ। फिर कोशिश करें।')}
   }
  }
  if(me.lead){$('team').hidden=false;$('team').ontoggle=()=>{if($('team').open)manageTeam()}}
 })
+
+})()

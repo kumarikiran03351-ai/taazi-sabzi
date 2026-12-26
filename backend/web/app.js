@@ -112,6 +112,12 @@ function review({rows,total,ref},near){
  const saved=ref.length===12
  complete=saved
  $('back').hidden=saved
+ $('orderContact').hidden=saved
+ if(!saved){
+  const profile=window.shopCustomer?.profile
+  $('buyerName').value=profile?.name||''
+  $('buyerPhone').value=profile?.phone||''
+ }
  $('step').textContent=saved?tr('WhatsApp पर भेजें · 9236537415'):tr('सामान मिलने पर भुगतान')
  $('how').textContent=saved?tr('मैसेज में अपना नाम और पूरा पता जोड़कर भेजें। दुकान से जवाब मिलने पर ऑर्डर पक्का होगा।'):tr('नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।')
  if(saved){q.fill(0);save()}
@@ -189,6 +195,17 @@ function unlock(){
 sheet.addEventListener('close',unlock)
 $('place').onclick=async()=>{
  if(submitting||complete)return
+ const name=$('buyerName').value.trim()
+ const phone=$('buyerPhone').value.replace(/[ ()-]/g,'').replace(/^\+91(?=\d{10}$)/,'')
+ if(!name||name.length>60||!/[\p{L}]/u.test(name)||/[\p{Cc}<>\u202a-\u202e\u2066-\u2069]/u.test(name)){
+  $('sent').textContent=tr('सही नाम लिखें।');$('buyerName').focus();return
+ }
+ if(!/^[6-9]\d{9}$/.test(phone)){
+  $('sent').textContent=tr('सही 10 अंकों का मोबाइल नंबर लिखें।');$('buyerPhone').focus();return
+ }
+ pending.customer={name,phone}
+ $('sent').textContent=''
+ $('orderContact').inert=true
  submitting=true
  $('close').disabled=true
  const b=$('place'),id=actionId
@@ -207,7 +224,7 @@ $('place').onclick=async()=>{
   const saved=await r.json()
   if(id===actionId)review(saved,saved.near)
  }catch{if(id===actionId)$('sent').textContent=tr('सेव नहीं हो पाया। इंटरनेट और कुकी की सेटिंग जाँचें और फिर कोशिश करें।')}
- finally{submitting=false;$('close').disabled=false;b.textContent=tr('ऑर्डर सेव करें');b.disabled=false;$('back').disabled=false}
+ finally{$('orderContact').inert=false;submitting=false;$('close').disabled=false;b.textContent=tr('ऑर्डर सेव करें');b.disabled=false;$('back').disabled=false}
 }
 sheet.oncancel=e=>{if(submitting)e.preventDefault()}
 order.onclick=e=>{

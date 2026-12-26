@@ -99,9 +99,17 @@ async function shop(req,url,env,user,ctx){
   if(!all&&!buyer)return json([])
   const cursor=Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER
   const active=url.searchParams.has('active')
-  const sql='SELECT id,ref,created,detail,state FROM shop_orders WHERE '+(active?'state NOT IN (2,3) AND ':'')+(all?'':'buyer=? AND ')+'id<? ORDER BY id DESC LIMIT 25'
+  const source=all?`SELECT id,ref,created,detail,state,p.display_name AS savedName,COALESCE(p.contact_phone,p.verified_phone) AS savedPhone
+    FROM shop_orders o LEFT JOIN shop_profiles p ON p.subject=substr(o.buyer,3) AND substr(o.buyer,1,2)='g:' WHERE `
+    :'SELECT id,ref,created,detail,state FROM shop_orders WHERE '
+  const sql=source+(active?'state NOT IN (2,3) AND ':'')+(all?'':'buyer=? AND ')+'id<? ORDER BY id DESC LIMIT 25'
   const r=await env.DB.prepare(sql).bind(...(all?[cursor]:[buyer,cursor])).all()
-  return json(r.results.map(row=>({...row,detail:JSON.parse(row.detail)})))
+  return json(r.results.map(({savedName,savedPhone,...row})=>{
+   const {customer,...detail}=JSON.parse(row.detail)
+   const result={...row,detail}
+   if(all)result.customer=customer||{name:savedName||'',phone:savedPhone||''}
+   return result
+  }))
  }
  if(req.method!=='POST')return fail(405)
  if(req.headers.get('Origin')!==url.origin||req.headers.get('content-type')!=='application/json'||!['same-origin',null].includes(req.headers.get('Sec-Fetch-Site')))return fail(403)
@@ -159,10 +167,21 @@ async function shop(req,url,env,user,ctx){
  const existing=()=>env.DB.prepare('SELECT ref,detail FROM shop_orders WHERE buyer=? AND request_key=?').bind(buyer,key).first()
  const prior=await existing()
  if(prior)return json({ref:prior.ref,...JSON.parse(prior.detail)})
+ let customer
+ if(input.customer!==undefined){
+  const name=typeof input.customer?.name==='string'?input.customer.name.normalize('NFC').trim():''
+  const phone=typeof input.customer?.phone==='string'?input.customer.phone:''
+  if(!name||name.length>60||!/[\p{L}]/u.test(name)||/[\p{Cc}<>\u202a-\u202e\u2066-\u2069]/u.test(name)||!/^[6-9]\d{9}$/.test(phone))return fail(422)
+  customer={name,phone}
+ }else if(user){
+  const profile=await env.DB.prepare('SELECT display_name AS name,COALESCE(contact_phone,verified_phone) AS phone FROM shop_profiles WHERE subject=?').bind(user.subject).first()
+  if(!profile?.name||!profile?.phone)return fail(422)
+  customer=profile
+ }
  const current=await catalog(env)
  if(revision!==current.revision||current.items.some((p,i)=>q[i]&&!p.stock))return fail(409)
  const rows=current.items.flatMap(({name,unit,rate},i)=>q[i]?[{name,unit,qty:q[i],amount:rate*q[i]}]:[])
- const detail={rows,total:rows.reduce((s,r)=>s+r.amount,0),near}
+ const detail={rows,customer,total:rows.reduce((s,r)=>s+r.amount,0),near}
  const ref=crypto.randomUUID().slice(0,13).replace('-','').toUpperCase()
  const now=Date.now()
  const result=await env.DB.prepare('INSERT OR IGNORE INTO shop_orders (ref,buyer,request_key,created,detail) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM shop_orders WHERE buyer=? AND created>?)<10 AND COALESCE((SELECT revision FROM inventory WHERE id=1),0)=?').bind(ref,buyer,key,now,JSON.stringify(detail),buyer,now-60000,revision).run()

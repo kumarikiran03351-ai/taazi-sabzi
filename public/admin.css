@@ -49,3 +49,22 @@
  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
 }
 #google [role=button] svg{stroke:none;fill:initial}
+
+#console{--dock:calc(74px + env(safe-area-inset-bottom));padding-bottom:calc(var(--dock) + 28px);min-height:100dvh;background:#f7faf7}
+#console .brand{align-items:center;border-bottom:1px solid #deebe2;justify-content:flex-start;padding:16px 0;color:#07452f;font-weight:800;font-size:19px}
+.brand small{font-size:13px;margin:0}.brand a{margin-left:auto;font-size:14px}
+#console h1{font-size:26px;margin:20px 0 14px}
+#console #inbox{min-height:auto;padding:0}
+#console .dock{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,660px);background:white;border-top:1px solid #d8e7de;padding:6px 9px calc(6px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -6px 24px #163e260a}
+.dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:61px;color:#617269;font-size:14px;border-radius:15px}
+.dock a[aria-current]{background:#e2f4e8;color:#065635}
+.dock svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rates{padding-bottom:140px}#rates footer{bottom:var(--dock);padding:10px 16px}
+#rates .tools{background:#f7faf7}#rates input{scroll-margin-block:100px 240px}
+#preferences .pref,#preferences #logout{display:block;padding:18px;margin-bottom:14px;background:#fff;border:1px solid #deebe3;border-radius:18px;overflow-wrap:anywhere}
+.pref h2{font-size:18px;margin:0}.pref p{margin-bottom:0}
+#preferences #logout{color:#a13326;text-align:center}
+#history .buyer{margin:12px 0 0;background:#eff7f1;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.buyer span{font-weight:700;overflow-wrap:anywhere}
+#console #history .buyer a{margin:0;padding:10px 0;color:#08653d;background:transparent;letter-spacing:.2px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:370px){#console .brand{font-size:16px;gap:7px}.brand a{font-size:12px}#console #history section{padding:12px}.dock a{font-size:13px}}

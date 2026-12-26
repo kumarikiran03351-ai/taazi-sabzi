@@ -1,6 +1,14 @@
 let english=false
 try{english=localStorage.getItem('greensLanguage')==='en'}catch{}
 const translations={
+ "डिलीवरी के लिए संपर्क":"Delivery contact",
+ "यह नाम और नंबर ऑर्डर के साथ दुकान को मिलेगा।":"The shop will receive this name and number with your order.",
+ "नाम उपलब्ध नहीं":"Name unavailable",
+ "नंबर उपलब्ध नहीं":"Number unavailable",
+ "दुकान देखें ↗":"View store ↗",
+ "रेट":"Prices",
+ "आपका खाता":"Your account",
+ "ऑर्डर की सूचना":"Order notifications",
   "श्री राधे ग्रीन्स | कल्याणपुर": "Shri Radhe Greens | Kalyanpur",
   "कल्याणपुर, कानपुर": "Kalyanpur, Kanpur",
   "श्री राधे": "Shri Radhe",

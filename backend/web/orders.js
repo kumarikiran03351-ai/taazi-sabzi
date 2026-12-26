@@ -1,5 +1,6 @@
 const by=id=>document.getElementById(id),params=new URLSearchParams(location.search)
-const all=params.has('all'),manage=params.has('manage'),states=[tr('दुकान की पुष्टि बाकी है'),tr('ऑर्डर पक्का है'),tr('डिलीवरी हो गई'),tr('रद्द हुआ'),tr('पैक हो गया'),tr('डिलीवरी के लिए निकल गया')]
+const embedded=!!by('inbox')
+const all=embedded||params.has('all'),manage=params.has('manage'),states=[tr('दुकान की पुष्टि बाकी है'),tr('ऑर्डर पक्का है'),tr('डिलीवरी हो गई'),tr('रद्द हुआ'),tr('पैक हो गया'),tr('डिलीवरी के लिए निकल गया')]
 let me
 const say=s=>by('notice').textContent=s
 const post=(path,data)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
@@ -8,12 +9,22 @@ function element(parent,type,text){
 }
 const steps=[0,1,4,5,2],action={0:tr('ऑर्डर पक्का करें'),1:tr('पैक हो गया'),4:tr('डिलीवरी के लिए भेजें'),5:tr('डिलीवरी हो गई')}
 let active=all,pages=1,saving=false,last=null,latest=null,timer
-function render({ref,created,detail,state}){
+function render({ref,created,detail,state,customer}){
  const card=element(by('history'),'section','')
  const head=element(card,'div','');head.className='pair'
  element(head,'h2','#'+ref)
  element(head,'strong','₹'+detail.total)
  element(card,'small',new Date(created).toLocaleString(english?'en-IN':'hi-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}))
+ if(all){
+  const contact=element(card,'div','')
+  contact.className='buyer'
+  element(contact,'span',customer?.name||tr('नाम उपलब्ध नहीं'))
+  if(/^\+?[0-9]{7,15}$/.test(customer?.phone||'')){
+   const dial=element(contact,'a',customer.phone)
+   dial.href='tel:'+(customer.phone.length===10?'+91':'')+customer.phone
+   dial.setAttribute('aria-label',tr('कॉल करें')+' '+customer.phone)
+  }else element(contact,'small',tr('नंबर उपलब्ध नहीं'))
+ }
  const track=element(card,'div','');track.className='track'
  if(state!==3)for(const s of steps)element(track,'i','').className=steps.indexOf(s)<=steps.indexOf(state)?'done':''
  const badge=element(card,'b',states[state]);badge.className='stage'+state
@@ -65,14 +76,14 @@ async function show(){
   for(let i=0;i<pages;i++){
    const r=await fetch('/api/history?'+(all?'all=1&':'')+(active?'active=1&':'')+'before='+(orders.at(-1)?.id||''),{cache:'no-store',signal:AbortSignal.timeout(10000)})
    if(run!==generation)return
-   if(r.status===403){by('history').replaceChildren();last=null;by('desk').hidden=true;by('stamp').textContent=tr('लॉग इन करें');say(tr('अनुमति नहीं मिली। दुकान के खाते से फिर लॉग इन करें।'));return}
+   if(r.status===403){by('history').replaceChildren();last=null;if(embedded){location.replace('/orders?manage=1');return}by('desk').hidden=true;by('stamp').textContent=tr('लॉग इन करें');say(tr('अनुमति नहीं मिली। दुकान के खाते से फिर लॉग इन करें।'));return}
    if(!r.ok)throw Error()
    const batch=await r.json()
    if(run!==generation)return
    orders.push(...batch);more=batch.length===25
    if(!more)break
   }
-  const signature=JSON.stringify(orders.map(o=>[o.id,o.state]))
+  const signature=JSON.stringify(orders.map(o=>[o.id,o.state,o.customer]))
   if(signature!==last){
    const incoming=all&&latest!==null&&orders[0]?.id>latest
    latest=Math.max(latest,orders[0]?.id||0)
@@ -167,6 +178,11 @@ async function init(){
  const res=await fetch('/api/me?login=1',{cache:'no-store'})
  if(!res.ok)throw Error()
  me=await res.json()
+ if(embedded){
+  if(!me.admin){location.replace('/orders?manage=1');return}
+  say('');start();return
+ }
+ if(all&&me.admin){location.replace('/admin');return}
  by('panel').hidden=!me.admin
  by('liveLink').hidden=all||!me.admin
  if(manage&&me.admin){location.replace('/admin');return}
@@ -197,7 +213,7 @@ async function init(){
     try{
      authError(tr('खाता जाँच रहे हैं…'));const result=await post('/api/google',{credential})
      if(!result.ok)throw Error()
-     location.replace(manage?'/admin':all?'/orders?all=1':params.has('login')?'/':'/orders')
+     location.replace(manage||all?'/admin':params.has('login')?'/':'/orders')
     }catch{authError(tr('लॉग इन नहीं हुआ। पेज फिर खोलें और दोबारा कोशिश करें।'))}
    }})
    google.accounts.id.renderButton(by('google'),{type:'standard',size:'large',locale:english?'en':'hi',shape:'pill',width:Math.min(320,by('google').clientWidth)})

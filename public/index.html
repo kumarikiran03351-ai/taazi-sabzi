@@ -54,6 +54,12 @@
 <div class="flex mini"><span>डिलीवरी</span><b id="fee"></b></div>
 <div class="flex total"><b>सब्ज़ियों का कुल</b><strong id="total"></strong></div>
 <p id="note"></p>
+<section id="orderContact">
+ <h3>डिलीवरी के लिए संपर्क</h3>
+ <label for="buyerName">आपका नाम</label><input required id="buyerName" maxlength="60" autocomplete="name" placeholder="अपना नाम लिखें">
+ <label for="buyerPhone">फ़ोन नंबर</label><input required id="buyerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 अंकों का मोबाइल नंबर">
+ <small>यह नाम और नंबर ऑर्डर के साथ दुकान को मिलेगा।</small>
+</section>
 <div class="notice"><b id="step">सामान मिलने पर भुगतान</b><p id="how">नकद या UPI से पैसे दें। ऑर्डर सेव करने के बाद WhatsApp पर अपनी सूची और पता भेजें।</p></div>
 <div id="sent" role="status"></div>
 <div class="fixedAction"><button class="bar" id="place">ऑर्डर सेव करें</button><a hidden class="bar" id="order" target="_blank" rel="noopener noreferrer">WhatsApp पर भेजें</a></div>

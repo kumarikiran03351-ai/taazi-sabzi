@@ -1,11 +1,25 @@
-<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07482f"><title>रेट और स्टॉक | ताज़ी सब्ज़ियाँ</title><link rel="stylesheet" href="/admin.css">
-<main><header><a href="/">ताज़ी सब्ज़ियाँ</a><a href="/orders?all=1">लाइव ऑर्डर</a><a id="logout" href="/signout-with-chatgpt?return_to=%2F" target="_top">लॉग आउट</a></header>
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064832"><title>एडमिन पैनल | श्री राधे ग्रीन्स</title><link rel="stylesheet" href="/admin.css">
+<main id="console">
+<header class="brand"><img src="/radhe.webp" width="46" height="46" alt=""><div>श्री राधे ग्रीन्स<small>एडमिन पैनल</small></div><a href="/">दुकान देखें ↗</a></header>
+<section id="inbox" class="orders"><h1>लाइव ऑर्डर</h1><div id="live" hidden><div class="sync"><span id="stamp">अपडेट हो रहा है…</span><button id="refresh">अभी देखें</button></div><div id="desk" hidden><div class="tabs"><button id="active">चालू ऑर्डर</button><button id="everything">सभी ऑर्डर</button></div></div></div><p id="notice" role="status">ऑर्डर देख रहे हैं…</p><section id="history"></section><button hidden id="next">और पुराने ऑर्डर</button></section>
+<section id="rates" hidden><h1>रेट और स्टॉक</h1><p id="counts">सूची खुल रही है…</p>
+<div class="tools"><input type="search" id="find" placeholder="सब्ज़ी खोजें" aria-label="सब्ज़ी खोजें"><select id="filter" aria-label="स्टॉक"><option value="all">सभी</option><option value="yes">उपलब्ध</option><option value="no">खत्म</option><option value="changed">बदले हुए</option></select></div>
+<div class="head"><b>सब्ज़ी</b><b>रेट (₹)</b><b>स्टॉक</b></div>
+<section id="rows"></section><p id="empty" hidden>कोई सब्ज़ी नहीं मिली।</p>
+<footer><div role="status" id="msg"></div><div class="actions"><button id="reset">रीसेट</button><button id="save" class="primary" disabled>बदलाव सेव करें</button></div></footer></section>
+<section id="preferences" hidden><h1>सेटिंग्स</h1>
+<div class="pref"><h2>आपका खाता</h2><p id="adminEmail"></p></div>
+<div class="pref"><h2>ऑर्डर की सूचना</h2><button id="bell" disabled>फ़ोन पर सूचना चालू करें</button><small id="hint" role="status"></small></div>
 <details id="team" hidden><summary>एडमिन जोड़ें या हटाएँ</summary>
 <p>दूसरे एडमिन दाम और स्टॉक बदल सकते हैं। वे सभी ऑर्डर देख सकते हैं और उनकी स्थिति बदल सकते हैं।</p>
 <label for="mail">नए एडमिन का Gmail</label>
 <div class="actions"><input id="mail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name@gmail.com" maxlength="74"><button id="addMember">जोड़ें</button></div>
-<div id="teamStatus" role="status"></div><section id="members"></section></details><h1>रेट और स्टॉक</h1><p id="counts">सूची खुल रही है…</p>
-<div class="tools"><input type="search" id="find" placeholder="सब्ज़ी खोजें" aria-label="सब्ज़ी खोजें"><select id="filter" aria-label="स्टॉक"><option value="all">सभी</option><option value="yes">उपलब्ध</option><option value="no">खत्म</option><option value="changed">बदले हुए</option></select></div>
-<div class="head"><b>सब्ज़ी</b><b>रेट (₹)</b><b>स्टॉक</b></div>
-<section id="rows"></section><p id="empty" hidden>कोई सब्ज़ी नहीं मिली।</p>
-<footer><div role="status" id="msg"></div><div class="actions"><button id="reset">रीसेट</button><button id="save" class="primary" disabled>बदलाव सेव करें</button></div></footer></main><script src="/admin.js"></script></html>
+<div id="teamStatus" role="status"></div><section id="members"></section></details>
+<a id="logout" href="/signout-with-chatgpt?return_to=%2F" target="_top">लॉग आउट</a></section>
+<nav class="dock" aria-label="एडमिन मेन्यू">
+<a href="#inbox" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 6h16l1 15H3zM8 9V6a4 4 0 0 1 8 0v3M9 14l2 2 4-4"/></svg>लाइव ऑर्डर</a>
+<a href="#rates"><svg viewBox="0 0 24 24"><path d="M6 4h13M6 9h13M7 4h3a5 5 0 0 1 0 10H7l8 7"/></svg>रेट</a>
+<a href="#preferences"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 18h3m4 0h11M3 12h11m4 0h3"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>सेटिंग्स</a>
+</nav></main>
+<script src="/language.js"></script><script src="/admin.js"></script><script src="/orders.js"></script></html>
