@@ -90,3 +90,19 @@ footer details[open] summary:after{content:"−"}
 .shopInfo address{font-style:normal;line-height:1.7}
 .shopInfo .staff{color:#53695c;border:none;margin:0;padding:10px 0;font-weight:500}
 @media(max-width:540px){#welcome{background:white}.sprout{display:none}.orchard{padding:clamp(18px,4svh,38px) 0 18px}.orchard h1{margin-top:14px}.orchard img{margin-top:16px}.enter{padding-top:25px}.enter h2{font-size:26px}}
+
+/* Keep the SDK's local button usable if its stylesheet is blocked or late.
+   Google's unlayered styles take precedence when available. */
+@layer loginFallback {
+ #signButton>div{position:relative;width:100%;max-width:100%}
+ #signButton [role=button]{background:white;border:1px solid #dadce0;border-radius:24px;color:#202124;cursor:pointer;font:500 14px/1.4 system-ui,sans-serif;padding:0 12px}
+ #signButton [role=button]>div:has(span){display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px}
+ #signButton [role=button] svg{display:block;width:18px;height:18px}
+ #signButton iframe{border:0;position:absolute;top:0;left:0;max-width:100%}
+}
+/* Keep the additional new-tab description available to screen readers. */
+#signButton [role=button] span[aria-hidden=true] ~ span:last-child,
+#signButton [role=button] span + span:last-child{
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
+}
+#signButton [role=button] svg{stroke:none;fill:initial}

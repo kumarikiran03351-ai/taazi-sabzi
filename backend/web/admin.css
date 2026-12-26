@@ -31,3 +31,21 @@
 #signin summary{font-size:14px;color:#18573e;cursor:pointer}
 #signin #authError{color:#922d13;margin:10px 0}
 #google{min-height:42px}#liveLink:not([hidden]){display:block;margin:10px 0}
+
+#google{width:min(100%,320px);margin:auto;display:flex;justify-content:center}
+
+/* Keep the SDK's local button usable if its stylesheet is blocked or late.
+   Google's unlayered styles take precedence when available. */
+@layer loginFallback {
+ #google>div{position:relative;width:100%;max-width:100%}
+ #google [role=button]{background:white;border:1px solid #dadce0;border-radius:24px;color:#202124;cursor:pointer;font:500 14px/1.4 system-ui,sans-serif;padding:0 12px}
+ #google [role=button]>div:has(span){display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px}
+ #google [role=button] svg{display:block;width:18px;height:18px}
+ #google iframe{border:0;position:absolute;top:0;left:0;max-width:100%}
+}
+/* Keep the additional new-tab description available to screen readers. */
+#google [role=button] span[aria-hidden=true] ~ span:last-child,
+#google [role=button] span + span:last-child{
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
+}
+#google [role=button] svg{stroke:none;fill:initial}

@@ -20,6 +20,10 @@
    return
   }
   show()
+  const styles=document.createElement('link')
+  styles.rel='stylesheet'
+  styles.href='https://accounts.google.com/gsi/style'
+  document.head.append(styles)
   const googleScript=document.createElement('script')
   googleScript.src='https://accounts.google.com/gsi/client?hl=hi'
   googleScript.onerror=()=>error('Google नहीं खुला। इंटरनेट जाँचें।')

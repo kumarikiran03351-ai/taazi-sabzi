@@ -178,10 +178,15 @@ async function init(){
    by('reason').textContent='दुकान के लिए मंज़ूर किए गए Google खाते से लॉग इन करें।'
   }
   const authError=s=>by('authError').textContent=s
+  const styles=document.createElement('link')
+  styles.rel='stylesheet'
+  styles.href='https://accounts.google.com/gsi/style'
+  document.head.append(styles)
   const script=document.createElement('script')
   script.src='https://accounts.google.com/gsi/client?hl=hi'
   script.onerror=()=>authError('Google नहीं खुला। फिर कोशिश करें।')
   script.onload=()=>{
+   try{
    google.accounts.id.initialize({client_id:me.google,nonce:me.nonce,callback:async({credential})=>{
     try{
      authError('खाता जाँच रहे हैं…');const result=await post('/api/google',{credential})
@@ -189,7 +194,8 @@ async function init(){
      location.replace(manage?'/admin':all?'/orders?all=1':params.has('login')?'/':'/orders')
     }catch{authError('लॉग इन नहीं हुआ। पेज फिर खोलें और दोबारा कोशिश करें।')}
    }})
-   google.accounts.id.renderButton(by('google'),{type:'standard',size:'large',locale:'hi'})
+   google.accounts.id.renderButton(by('google'),{type:'standard',size:'large',locale:'hi',shape:'pill',width:Math.min(320,by('google').clientWidth)})
+   }catch{authError('Google लॉगिन नहीं खुला। पेज फिर खोलें।')}
   }
   document.head.append(script)
  }
