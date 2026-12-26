@@ -1,5 +1,5 @@
 const policy={
- 'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+ 'Content-Security-Policy':"default-src 'none'; font-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
  'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
  'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()',
  'Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'no-store',
@@ -83,7 +83,7 @@ export default {async fetch(req,env={},ctx){
  const [type,encoded]=asset
  const headers={...policy,'Content-Type':type}
  if(['/orders.html','/index.html'].includes(path)&&env.GOOGLE_CLIENT_ID){
-  headers['Content-Security-Policy']="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' https://*.googleusercontent.com; base-uri 'none'; frame-ancestors 'none'"
+  headers['Content-Security-Policy']="default-src 'none'; font-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' https://*.googleusercontent.com; base-uri 'none'; frame-ancestors 'none'"
   headers['Referrer-Policy']='strict-origin-when-cross-origin'
   headers['Cross-Origin-Opener-Policy']='same-origin-allow-popups'
  }

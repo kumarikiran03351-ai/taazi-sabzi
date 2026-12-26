@@ -267,13 +267,13 @@ function setupProfile(me){
  $('avatar').hidden=false
  $('userLabel').textContent=profile.name||me.email
  $('currentLang').textContent=english?'English':tr('हिन्दी')
- $('userPhone').value=profile.phone||tr('नंबर उपलब्ध नहीं है')
+ const phoneField=$('userPhone')
  function page(id='choices',heading=tr('सेटिंग्स')){
   for(const section of dialog.querySelectorAll(':scope > section'))section.hidden=section.id!==id
   $('upLevel').hidden=id==='choices'
   msg.textContent=''
   title.textContent=heading
-  if(id==='profileView')field.value=profile.name||''
+  if(id==='profileView'){field.value=profile.name||'';phoneField.value=profile.phone||''}
   if(dialog.open)title.focus()
   dialog.scrollTop=0
  }
@@ -301,15 +301,25 @@ function setupProfile(me){
   e.preventDefault()
   const name=field.value.trim()
   if(!name){msg.textContent=tr('अपना नाम लिखें');return}
+  const payload={name}
+  if(phoneField.value!==(profile.phone||'')){
+   payload.phone=phoneField.value.replace(/[ ()-]/g,'').replace(/^\+91(?=\d{10}$)/,'')
+   if(payload.phone&&!/^[6-9]\d{9}$/.test(payload.phone)){
+    msg.textContent=tr('सही 10 अंकों का मोबाइल नंबर लिखें।')
+    phoneField.focus()
+    return
+   }
+  }
   $('saveName').disabled=true
   try{
-   const r=await send('profile',{name})
+   const r=await send('profile',payload)
    if(r.status===422){msg.textContent=tr('सही नाम लिखें।');return}
    if(!r.ok)throw Error()
-   profile.name=(await r.json()).name
+   Object.assign(profile,await r.json())
+   phoneField.value=profile.phone||''
    field.value=$('userLabel').textContent=profile.name
-   msg.textContent=tr('नाम सेव हो गया।')
-  }catch{msg.textContent=tr('नाम सेव नहीं हुआ। फिर कोशिश करें।')}
+   msg.textContent=tr('प्रोफ़ाइल सेव हो गई।')
+  }catch{msg.textContent=tr('प्रोफ़ाइल सेव नहीं हुई। फिर कोशिश करें।')}
   finally{$('saveName').disabled=false}
  }
  $('logout').onclick=async()=>{

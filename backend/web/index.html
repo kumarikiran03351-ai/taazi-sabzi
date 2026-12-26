@@ -20,7 +20,7 @@
  </section>
 </div>
 <noscript>दुकान खोलने के लिए JavaScript चालू करें।</noscript>
-<main id="top" hidden><header><svg class=logo viewBox="0 0 32 32"><path d="M5 14h22l-3 13H8zM3 14h26M13 18l1 5m5-5-1 5M16 14C15 7 20 4 26 4q-1 9-10 10ZM16 14Q6 14 6 6q9 0 10 8Z"/></svg><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+918808461046" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a><button type="button" id="avatar" hidden aria-label="प्रोफ़ाइल मेन्यू" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></header><nav class="accountbar"><a id="adminAccess" href="/admin" hidden>एडमिन पैनल</a><a href="/orders">मेरे ऑर्डर</a></nav>
+<main id="top" hidden><header><img class="logo" src="/radhe.webp" alt="" width="56" height="56"><div><h1>श्री राधे ग्रीन्स</h1><p>अम्बेडकर पुरम, कल्याणपुर</p></div><a href="tel:+918808461046" aria-label="कॉल करें"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg></a><button type="button" id="avatar" hidden aria-label="प्रोफ़ाइल मेन्यू" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></header><nav class="accountbar"><a id="adminAccess" href="/admin" hidden>एडमिन पैनल</a></nav>
 <div class="hero"><div>घर बैठे मँगाएँ</div><strong>फ्री डिलीवरी</strong><div>1 किमी तक</div></div><div class="tools">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="सब्ज़ी खोजें" maxlength="60" id="search" type="search" placeholder="सब्ज़ी खोजें · आलू, प्याज़, टमाटर…"></label><nav aria-label="श्रेणी"><button aria-pressed="true">सभी</button><button>रोज़ाना</button><button>हरी सब्ज़ियाँ</button><button>मसाले</button></nav></div>
 <div class="flex head"><h2>सभी सब्ज़ियाँ</h2><small id="available"></small></div><p id="offline" hidden>रेट नहीं मिले। <button id="retry">फिर कोशिश करें</button></p><p role="status" id="info"></p><section id="list"><p>रेट आ रहे हैं…</p></section>
@@ -30,7 +30,7 @@
 <div class="local"><svg viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 10l2-7h16l2 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM9 21v-6h6v6"/></svg><div><h2>श्री राधे ग्रीन्स</h2><p>आवास विकास, अम्बेडकर पुरम<br>कल्याणपुर, कानपुर – 208017</p></div></div>
 <div class="contacts"><a href="tel:+918808461046"><svg viewBox="0 0 24 24"><path d="M3 4q0-2 5-1l2 5-2 2q2 4 6 6l2-2 5 2q1 5-2 5C10 20 4 14 3 4Z"/></svg><span>कॉल करें<small>8808461046</small></span></a><a href="https://wa.me/919236537415" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M5 18a10 10 0 1 1 4 3l-6 1Z"/><path d="M8 8c0 5 3 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg><span>WhatsApp<small>9236537415</small></span></a></div>
 </section>
-<div class="links"><a href="/orders">मेरे ऑर्डर</a><a href="#top">ऊपर जाएँ ↑</a></div>
+<div class="links"><a href="#top">ऊपर जाएँ ↑</a></div>
 </footer>
 
 <button class="bar" aria-live="polite" id="cart" hidden></button></main>
@@ -59,25 +59,26 @@
 <div class="fixedAction"><button class="bar" id="place">ऑर्डर सेव करें</button><a hidden class="bar" id="order" target="_blank" rel="noopener noreferrer">WhatsApp पर भेजें</a></div>
 <button id="copy">सूची कॉपी करें</button><div id="copied" role="status"></div>
 <textarea id="manual" readonly hidden aria-label="ऑर्डर की सूची" rows="5"></textarea>
-<div class="support"><a href="tel:+918808461046">दुकान पर कॉल करें</a><a href="/orders">मेरे ऑर्डर</a></div>
+<div class="support"><a href="tel:+918808461046">दुकान पर कॉल करें</a></div>
 </div></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
  <div class="settingHead"><button id="upLevel" hidden aria-label="वापस जाएँ">←</button><h2 id="settingsTitle" tabindex="-1">सेटिंग्स</h2><button id="dismiss" aria-label="बंद करें">×</button></div>
  <section id="choices">
  <button data-view="profileView"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>प्रोफ़ाइल</span><small id="userLabel"></small></button>
+ <a id="myOrders" href="/orders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v17l-3-2-4 2-4-2-3 2zM9 9h6m-6 5h4"/></svg>मेरे ऑर्डर</a>
  <button data-view="languageView"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18"/></svg><span>भाषा</span><small id="currentLang"></small></button>
  <button data-view="helpView"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg><span>ज़रूरी जानकारी</span></button>
  <button id="logout"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>लॉग आउट</button>
  </section>
  <section id="profileView" hidden>
  <form id="nameForm"><label for="displayName">आपका नाम</label><input id="displayName" autocomplete="name" required maxlength="60" placeholder="अपना नाम लिखें">
- <label for="userPhone">फ़ोन नंबर</label><input id="userPhone" readonly dir="auto">
- <button id="saveName" type="submit">नाम सेव करें</button></form>
+ <label for="userPhone">फ़ोन नंबर</label><input id="userPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="10 अंकों का मोबाइल नंबर">
+ <button id="saveName" type="submit">प्रोफ़ाइल सेव करें</button></form>
  </section>
  <section id="languageView" hidden><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="en" lang="en">English</button></section>
  <section id="helpView" hidden><details><summary>डिलीवरी का कितना खर्च है?</summary>दुकान से 1 किमी तक डिलीवरी मुफ़्त है। इससे दूर हैं तो WhatsApp पर अपना इलाका बताकर खर्च और समय पूछ लें।</details>
 <details><summary>पैसे कैसे दें?</summary><span class="pay">सामान मिलने पर नकद या UPI से भुगतान करें।</span> इस वेबसाइट पर पैसे नहीं लिए जाते। किसी को भी OTP या UPI PIN न बताएँ।</details>
-<details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary><a href="/orders">मेरे ऑर्डर</a> में अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
+<details><summary>ऑर्डर कैसे बदलें या रद्द करें?</summary>प्रोफ़ाइल मेन्यू में “मेरे ऑर्डर” खोलकर अपना ऑर्डर नंबर देखें। इसी नंबर के साथ दुकान को WhatsApp करें या कॉल करें। सामान में कोई दिक्कत हो तो भी यहीं बताएं।</details>
 <details><summary>मेरी कौन सी जानकारी सेव होती है?</summary>आपकी टोकरी इसी ब्राउज़र में रहती है। ऑर्डर सेव करने पर दुकान के पास सामान, दाम, तारीख और डिलीवरी की दूरी का विकल्प रहता है। पता WhatsApp पर अलग से भेजें। बिना लॉग इन के पुराने ऑर्डर इसी ब्राउज़र में दिखेंगे। कुकी हटाने पर ये ऑर्डर यहाँ नहीं दिखेंगे।</details>
 </section>
  <div id="settingMsg" role="status"></div>

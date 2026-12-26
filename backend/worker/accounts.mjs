@@ -87,7 +87,7 @@ async function shop(req,url,env,user,ctx){
   if(path==='/api/me'){
    const challenge=cookie(req,'__Host-google')
    const nonce=challenge.length===72?challenge:opaque()
-   const profile=user?await env.DB.prepare('SELECT display_name AS name,verified_phone AS phone FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
+   const profile=user?await env.DB.prepare('SELECT display_name AS name,COALESCE(contact_phone,verified_phone) AS phone FROM shop_profiles WHERE subject=?').bind(user.subject).first():null
    const res=json({profile,google:env.GOOGLE_CLIENT_ID||'',nonce:await nonceHash(nonce),signed:!!user,admin,lead,email:user?.email||''})
    if(!user&&(!guest||guest.length!==72))res.headers.append('Set-Cookie',setCookie('__Host-guest',opaque(),15552000))
    if(env.GOOGLE_CLIENT_ID&&!user&&url.searchParams.has('login'))res.headers.append('Set-Cookie',setCookie('__Host-google',nonce,600))
@@ -111,11 +111,19 @@ async function shop(req,url,env,user,ctx){
  if(path==='/api/team')return team(env,input)
  if(path==='/api/profile'){
   if(!user)return fail(403)
-  if(Object.keys(input).length!==1||typeof input.name!=='string')return fail(422)
+  if(Object.keys(input).some(k=>!['name','phone'].includes(k))||typeof input.name!=='string')return fail(422)
   const name=input.name.normalize('NFC').trim()
   if(!name||name.length>60||!/[\p{L}]/u.test(name)||/[\p{Cc}<>\u202a-\u202e\u2066-\u2069]/u.test(name))return fail(422)
-  await env.DB.prepare('INSERT INTO shop_profiles(subject,display_name) VALUES(?,?) ON CONFLICT(subject) DO UPDATE SET display_name=excluded.display_name').bind(user.subject,name).run()
-  return json({name})
+  // A customer contact number never grants access or overrides verified identity.
+  let phone=null
+  if(Object.hasOwn(input,'phone')){
+   if(typeof input.phone!=='string')return fail(422)
+   phone=input.phone.replace(/[ ()-]/g,'').replace(/^\+91(?=\d{10}$)/,'')
+   if(phone&&!/^[6-9]\d{9}$/.test(phone))return json({error:'phone'},422)
+  }
+  await env.DB.prepare(`INSERT INTO shop_profiles(subject,display_name,contact_phone) VALUES(?,?,?)
+   ON CONFLICT(subject) DO UPDATE SET display_name=excluded.display_name,contact_phone=COALESCE(excluded.contact_phone,shop_profiles.contact_phone)`).bind(user.subject,name,phone).run()
+  return json(phone===null?{name}:{name,phone})
  }
  if(path==='/api/signout'){
   await env.DB.prepare('DELETE FROM shop_sessions WHERE digest=? OR expires<=?').bind(await digest(cookie(req,'__Host-shop')),Date.now()).run()
